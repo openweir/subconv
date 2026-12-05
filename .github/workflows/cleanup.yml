@@ -1,0 +1,39 @@
+name: Cleanup
+# Keeps the last three days of workflow runs. Deleting a run also deletes its logs and artifacts,
+# whose storage counts against the account's Actions quota. The newest run of each workflow stays,
+# whatever its age, so every workflow keeps its latest result.
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days of workflow runs to keep
+        default: "3"
+permissions:
+  actions: write
+concurrency:
+  group: cleanup
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DAYS: ${{ inputs.days || '3' }}
+    steps:
+      - name: Delete older workflow runs
+        run: |
+          set -euo pipefail
+          cutoff="$(date -u -d "$DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" \
+            --jq '.workflow_runs[] | {id, workflow_id, created_at, status}' |
+            jq -rs --arg cutoff "$cutoff" '
+              group_by(.workflow_id)[] | sort_by(.created_at) | .[:-1][]
+              | select(.status == "completed" and .created_at < $cutoff) | .id' > "$RUNNER_TEMP/runs"
+          echo "$(wc -l < "$RUNNER_TEMP/runs") runs from before $cutoff"
+          # GITHUB_TOKEN allows 1,000 requests an hour: a longer backlog goes over the next days
+          head -n 800 "$RUNNER_TEMP/runs" | while read -r id; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id" --silent ||
+              echo "Could not delete run $id"
+          done
