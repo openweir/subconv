@@ -41,8 +41,8 @@ set, err := subconv.ConvertRuleSet(body, "domain", "text") // set.Behavior、set
 proxies, err := subconv.ConvertProxies(body)
 ```
 
-没有规则（或规则转换损失较大）的订阅，改用本仓库 `rules` 分支上的模板分流。该分支每天从
-dler-io/Rules 重新生成，经兼容 jsDelivr 的 CDN 分发；`rules` 包负责获取模板、按 manifest
+`Build` 遇到没有规则（或规则转换损失较大）的订阅时，改用本仓库 `rules` 分支上的模板分流。该分支每天从
+dler-io/Rules 重新生成，经兼容 jsDelivr 的 CDN 和 GitHub 分发；`rules` 包负责获取模板、按 manifest
 校验并缓存，详见 [docs/rules.md](docs/rules.md)。
 
 ## 命令行
@@ -54,7 +54,7 @@ go run ./cmd/subconv -json subscription.txt   # 以 JSON 输出完整结果
 
 ## 使用者
 
-OpenWeir 桌面客户端、OpenWrt 插件和 Android 客户端直接引用本库；iOS 客户端用 `testdata/` 中的测试向量校验自身实现。
+OpenWeir 的桌面客户端、Android 客户端、iOS 客户端和 OpenWrt 插件都直接引用本库。
 
 ## 许可证
 

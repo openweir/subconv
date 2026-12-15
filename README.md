@@ -42,10 +42,10 @@ set, err := subconv.ConvertRuleSet(body, "domain", "text") // set.Behavior, set.
 proxies, err := subconv.ConvertProxies(body)
 ```
 
-Subscriptions without rules (or whose rules convert poorly) get their routing from the template
-on this repository's `rules` branch, rebuilt daily from dler-io/Rules and served through
-jsDelivr-compatible CDNs; the `rules` package fetches it, checks it against the manifest and
-caches it — see [docs/rules.md](docs/rules.md).
+In `Build`, subscriptions without rules (or whose rules convert poorly) get their routing from
+the template on this repository's `rules` branch, rebuilt daily from dler-io/Rules and served
+through jsDelivr-compatible CDNs and GitHub; the `rules` package fetches it, checks it against the
+manifest and caches it — see [docs/rules.md](docs/rules.md).
 
 ## Command line
 
@@ -56,8 +56,7 @@ go run ./cmd/subconv -json subscription.txt   # the whole result as JSON
 
 ## Used by
 
-The OpenWeir desktop client, OpenWrt plugin and Android client. The iOS client checks itself
-against the vectors in `testdata/`.
+The OpenWeir desktop, Android and iOS clients and the OpenWrt plugin.
 
 ## License
 

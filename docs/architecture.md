@@ -43,9 +43,9 @@ internal/xray/         Xray and V2Ray JSON
 internal/links/        share links, one per line
 internal/surge/        Surge, Surfboard, Loon, Shadowrocket and Quantumult X line configs
 internal/shadowsocks/  SIP008 and SSD
-rules/                 the public package that gets the routing template: hosts and the manifest
-                       (rules.go), choosing a version across mirrors and fetching checked files
-                       (client.go), the template's schema, Validate and Fill (template.go)
+rules/                 the public package that gets the routing template: hosts, the manifest and
+                       Fill (rules.go), choosing a version across mirrors and fetching checked
+                       files (client.go), the template's schema and Validate (template.go)
 cmd/subconv/           a command-line tool for trying subscriptions
 cmd/rules/             the generator of the rules branch; config.yaml names the layout, the
                        sources and the template's groups
@@ -92,9 +92,10 @@ write configs and the vectors compare byte for byte.
 4. `build.Apply` validates the template, fills in the host, expands every `include-all` group
    into its members and the nodes its filters let through (in subscription order, with the
    proxy providers as `use`), puts its groups, rule providers and rules in place of the
-   subscription's, and runs the normalization again, which removes the groups left empty. The
-   rule statistics stay the subscription's; `Result.Template` and `template_applied` say why. A
-   template that fails validation is unavailable too.
+   subscription's (keeping the subscription's groups that its chains dial through), and runs
+   the normalization again, which removes the groups left empty. The rule statistics stay the
+   subscription's; `Result.Template` and `template_applied` say why. A template that fails
+   validation is unavailable too. [rules.md](rules.md) lists the steps.
 
 The rules branch itself (the template, its rule sets and the manifest) is built by `cmd/rules`
 in a daily workflow and is not in the Go code ([rules.md](rules.md)).
@@ -115,8 +116,8 @@ rule per value, a rule of several one `AND` of the groups, each an `OR` of its v
   `internal/singbox/outbound.go`, `parse` in `internal/links/links.go`, `proxy` in
   `internal/surge/proxy.go`, `outbound` in `internal/xray/xray.go`), and its required fields to
   `credentials` in `internal/proxy/normalize.go`. Follow the field names of OpenWeir mihomo (and
-  of api-edge's `clients.ts`, which writes the same proxies from the panel's side). Return a
-  reason instead of a proxy when an option cannot be represented.
+  of the panel's `clients.ts`, which writes the same proxies). Return a reason instead of a
+  proxy when an option cannot be represented.
 - **A rule field**: add a case to `atoms` in `internal/singbox/rules.go`, or a type to
   `internal/ruleset/types.go` when mihomo gains one.
 - **A format**: add a package under `internal/`, a `Format` constant in `internal/model` and
@@ -128,9 +129,8 @@ rule per value, a rule of several one `AND` of the groups, each an `OR` of its v
 ## Tests
 
 `testdata/<case>/input.*` converts to `testdata/<case>/expected.json`, and
-`testdata/ruleset/<case>/input.*` with `provider.json` to its `expected.json`. Other
-implementations (the iOS client's Rust core) check themselves against the same files. After
-changing the conversion:
+`testdata/ruleset/<case>/input.*` with `provider.json` to its `expected.json`. Other projects
+test against the same files. After changing the conversion:
 
 ```bash
 go test -run 'TestVectors|TestRuleSetVectors' -update .   # rewrite expected.json; review every diff
@@ -141,7 +141,7 @@ go test ./...
 - `TestPanelVectors` converts the panel's sing-box outbounds, share links and its own Clash
   proxies and requires the proxies it writes, apart from a short list of settings a format
   cannot carry. Regenerate the files after changing the panel's client formats:
-  `bun scripts/panel-vectors.ts ../api-edge`.
+  `bun scripts/panel-vectors.ts <panel checkout>`.
 - `TestVectorsLoadInMihomo` loads every vector's conversion with the mihomo binary
   `SUBCONV_MIHOMO` names (`mihomo -t`); without one it is skipped.
 - `FuzzConvert`, `FuzzConvertRuleSet` and `FuzzConvertProxies` run their seeds with
@@ -153,12 +153,13 @@ go test ./...
 
 ## Constraints
 
-- No global state, and no I/O in the conversion: the package must run in the desktop core, the
-  OpenWrt daemon and gomobile alike. `Build` reaches the network only through the caller's
-  `rules.Client` (its HTTP client and cache).
-- Pure Go with few dependencies (only `go.yaml.in/yaml/v3`), to keep the OpenWrt binary small.
-  MRS rule sets therefore pass through unread: reading them needs zstd.
-- The Go version stays at what the OpenWrt plugin builds with (go.mod's `go` line).
+- No global state, and no I/O in the conversion: the package must run in the clients' Go
+  cores (desktop, Android, iOS) and the OpenWrt daemon alike. `Build` reaches the network
+  only through the caller's `rules.Client` (its HTTP client and cache).
+- Pure Go with few dependencies (`go.yaml.in/yaml/v3`, and `github.com/dlclark/regexp2` to check
+  regular expressions as mihomo compiles them), to keep the OpenWrt binary small. MRS rule sets
+  therefore pass through unread: reading them needs zstd.
+- go.mod's `go` line stays no newer than the OpenWrt plugin's.
 
 ## Releases
 

@@ -14,9 +14,10 @@ by its own defaults until a later fetch succeeds.
 ```
 manifest.json                 every file below, with size, SHA-256, source, license and dates
 template.yaml                 the routing template
-providers/<source>/<set>.<part>.mrs   rule sets in mihomo's binary format
-providers/<source>/<set>.<part>.txt   the same in mihomo's text format (their source)
-LICENSES/, NOTICE.md          upstream licenses and attribution
+providers/<source>/<set>.<part>.mrs   domain and IP parts in mihomo's binary format
+providers/<source>/<set>.<part>.txt   every part in mihomo's text format (the .mrs files' source)
+NOTICE.md                     attribution: each source, its license and notice
+LICENSES/                     license texts, for licenses that have one (none at present)
 README.md
 ```
 
@@ -71,7 +72,7 @@ hosts ([`Client.Latest`](../rules/client.go)):
    hostnames are one operator: they share a cache.
 6. Failing agreement, it takes the newest manifest of the operator fewest hops from the branch
    (GitHub, then jsDelivr, then jsdmirror), which must have come over HTTPS. A lone answer is
-   accepted the same way, for this call; it raises no floor.
+   accepted the same way, for this call; unless it is GitHub's, it raises no floor.
 
 The hosts that served the chosen manifest are ranked by response time; hosts that had not
 answered follow, then hosts serving another version. `Snapshot.Fetch` downloads a file from the
@@ -91,24 +92,24 @@ The template mirrors dler-io/Rules' layout `Clash/Rule.yaml`: its rules in their
 rule set mirrored on the branch. The proxy groups are ours (`cmd/rules/config.yaml`, the only
 place their names come from); there are no region groups. They are listed as clients show
 them, which is not the order rules match in: 🚀 Proxy, 🎯 Domestic and 🐟 Others first, then
-🛑 AdBlock and the services, ♻️ Auto last. OpenWeir's api-edge installs the same groups, in the
+🛑 AdBlock and the services, ♻️ Auto last. The OpenWeir panel installs the same groups, in the
 same order, with the same rules.
 
 Entries the layout's rule sets lack come from `additions` in the config, by the layout's name
 for the set: they are merged into its content before it is split, so the files on the branch
-carry them (their header says so) and everything that loads the set gets them, OpenWeir's
-api-edge included. Anthropic's endpoints join AI Suite this way. Rules that belong to no set go
+carry them (their header says so) and everything that loads the set gets them, the OpenWeir
+panel included. Anthropic's endpoints join AI Suite this way. Rules that belong to no set go
 in the config's `rules`: the template starts with them, ahead of the layout's, with policies
 mapped like the layout's own. `DST-PORT,22,DIRECT` is one, so SSH never goes through a proxy.
 
 | Rule providers | Entries | Rule set files | Template |
 | --- | --- | --- | --- |
-| 68 (36 domain, 5 ipcidr .mrs; 27 classical text) | 16,122 | 128 KiB | 20.7 KiB |
+| 69 (36 domain, 5 ipcidr .mrs; 28 classical text) | 16,148 | 128 KiB | 21.9 KiB |
 
-It loads in OpenWeir mihomo with every entry counted (November 2026). Every IP rule ahead of the
-final `LAN` and `GEOIP,CN` matches without resolving domains (`no-resolve`, in the rule or in its
-rule set's entries), so domain connections are not resolved before the rules that decide them
-by name.
+Figures from the 2026-11-26 build. It loads in OpenWeir mihomo with every entry counted
+(November 2026). Every IP rule ahead of the final `LAN` and `GEOIP,CN` matches without
+resolving domains (`no-resolve`, in the rule or in its rule set's entries), so domain
+connections are not resolved before the rules that decide them by name.
 
 It routes ads to 🛑 AdBlock (REJECT, DIRECT or Proxy), each service to its group, mainland China
 (domains, then IP ranges) to 🎯 Domestic, private networks direct, the rest of China by GEOIP to
@@ -168,24 +169,24 @@ Anything else (ports, `mode`, `dns`, `tun`, `external-controller`, `secret`, `pr
 Because the groups use mihomo's own fields, the template loads in mihomo as it is. When
 `subconv.Build` fills the nodes in, it instead:
 
-1. validate the template (`rules.Validate`), and hold the rule providers' paths to
+1. validates the template (`rules.Validate`), and holds the rule providers' paths to
    `./rules/openweir/` once more as it puts them in;
-2. add the converted `proxies` (and `proxy-providers`, if any). The template's group names
+2. adds the converted `proxies` (and `proxy-providers`, if any). The template's group names
    win: a node or proxy provider with one is renamed with a number (`renamed`), and every
    `dialer-proxy`, provider `proxy`, group member and `use` that named it follows, so the
    template's rules and groups never reach a node by its name;
-3. keep, after the template's groups, the subscription's groups that chains go through: those a
+3. keeps, after the template's groups, the subscription's groups that chains go through: those a
    `dialer-proxy` names (a proxy's, a proxy provider's, its `override`'s or its inline
    proxies'), or a proxy provider's `proxy`, and the groups they contain, as converted (renamed
    like a node when one has a template group's name). A landing node keeps dialing through its
    entry group rather than directly; the subscription's other groups go;
-4. expand every `include-all` group into explicit `proxies`: its listed members first, then the
+4. expands every `include-all` group into explicit `proxies`: its listed members first, then the
    nodes whose names match `filter` and not `exclude-filter`, in subscription order (mihomo's
    `include-all` sorts them by name), adding the providers as `use` with the filters kept;
-5. drop groups left without members, and their references, as the normalization already does
+5. drops groups left without members, and their references, as the normalization already does
    (what it says again about the subscription's proxies and providers, such as
    `local_provider`, is reported once);
-6. replace `{rules}` with the chosen base URL (`rules.Fill`). A client may instead point the
+6. replaces `{rules}` with the chosen base URL (`rules.Fill`). A client may instead point the
    providers at files it downloaded with `Snapshot.Fetch`, whose content is checked against the
    manifest, which mihomo's own refresh is not.
 
@@ -234,9 +235,9 @@ instead of `-mihomo`, to try it without mihomo) builds the branch into an empty 
 4. `mihomo convert-ruleset` compiles the parts. mihomo runs with only `PATH`, `HOME` and
    `TMPDIR` from the generator's environment, so no token there reaches it; the workflow uses the
    OpenWeir mihomo release that `cmd/rules/mihomo.pin` names, at the SHA-256 pinned there.
-5. It writes the template, `LICENSES/` (the texts of the licenses in use), `NOTICE.md`, the
-   branch README and `manifest.json`, whose `version` is the build's Unix time, above the
-   previous one.
+5. It writes the template, `LICENSES/` (the texts of the licenses in use, where they have
+   one), `NOTICE.md`, the branch README and `manifest.json`, whose `version` is the build's Unix
+   time, above the previous one.
 
 With `-prev`, unchanged files keep their `updated` date, a rule set that lost more than half its
 entries fails the build, and `-changed` lists the changed paths, the manifest last, or nothing.
