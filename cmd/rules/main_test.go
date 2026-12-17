@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -476,12 +477,42 @@ func TestBuildRefusesShrinking(t *testing.T) {
 	}
 	m, _ := rules.ParseManifest([]byte(read(t, out, rules.ManifestPath)))
 	for i := range m.Files {
-		if m.Files[i].Path == "providers/sukka/ip/china_ip.ipcidr.mrs" {
+		if m.Files[i].Path == "providers/sukka/ip/china_ip.ipcidr.txt" {
 			m.Files[i].Entries = 5
 		}
 	}
-	if _, _, err := u.build(t, now.Add(time.Hour), m); err == nil || !strings.Contains(err.Error(), "shrank from 5 to 2") {
+	if _, _, err := u.build(t, now.Add(time.Hour), m); err == nil || !strings.Contains(err.Error(), "providers/sukka/ip/china_ip shrank from 5 to 2") {
 		t.Fatalf("err %v", err)
+	}
+}
+
+// A set that grew past split-min was one classical file, which now keeps only the rules of other
+// types: the set as a whole did not shrink.
+func TestBuildSplitIsNoShrink(t *testing.T) {
+	u := newUpstream(t)
+	now := time.Now()
+	out, _, err := u.build(t, now, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, _ := rules.ParseManifest([]byte(read(t, out, rules.ManifestPath)))
+	whole := 0
+	m.Files = slices.DeleteFunc(m.Files, func(f rules.File) bool {
+		if !strings.HasPrefix(f.Path, "providers/dler/big-one.") {
+			return false
+		}
+		if f.Format == "text" {
+			whole += f.Entries
+		}
+		return f.Path != "providers/dler/big-one.classical.txt"
+	})
+	for i := range m.Files {
+		if m.Files[i].Path == "providers/dler/big-one.classical.txt" {
+			m.Files[i].Entries = whole
+		}
+	}
+	if _, _, err := u.build(t, now.Add(time.Hour), m); err != nil {
+		t.Fatal(err)
 	}
 }
 

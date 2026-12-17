@@ -240,7 +240,8 @@ instead of `-mihomo`, to try it without mihomo) builds the branch into an empty 
    time, above the previous one.
 
 With `-prev`, unchanged files keep their `updated` date, a rule set that lost more than half its
-entries fails the build, and `-changed` lists the changed paths, the manifest last, or nothing.
+entries, its parts counted together, fails the build, and `-changed` lists the changed paths, the
+manifest last, or nothing.
 The output is deterministic, so a day without upstream changes publishes nothing.
 
 ## The workflow

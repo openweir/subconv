@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -547,18 +548,33 @@ func (b *builder) manifest() *rules.Manifest {
 }
 
 // checkShrink refuses a rule set that lost more than MaxShrink of its entries since the previous
-// build: more likely a broken upstream than a cleanup.
+// build: more likely a broken upstream than a cleanup. A set counts all its parts, so one that
+// splits as it grows past SplitMin, or merges as it falls below, does not shrink.
 func (b *builder) checkShrink(m *rules.Manifest) error {
 	if b.prev == nil {
 		return nil
 	}
-	for _, f := range m.Files {
-		old, ok := b.prev.File(f.Path)
-		if ok && old.Entries > 0 && float64(f.Entries) < float64(old.Entries)*(1-b.cfg.MaxShrink) {
-			return fmt.Errorf("%s shrank from %d to %d entries", f.Path, old.Entries, f.Entries)
+	old, now := setEntries(b.prev), setEntries(m)
+	for _, base := range sortedKeys(now) {
+		if n := old[base]; n > 0 && float64(now[base]) < float64(n)*(1-b.cfg.MaxShrink) {
+			return fmt.Errorf("%s shrank from %d to %d entries", base, n, now[base])
 		}
 	}
 	return nil
+}
+
+// setEntries sums each rule set's entries by its output base. Every part has a text file, which
+// its .mrs, if any, repeats.
+func setEntries(m *rules.Manifest) map[string]int {
+	sets := map[string]int{}
+	for _, f := range m.Files {
+		if f.Kind != "rule-set" || f.Format != "text" {
+			continue
+		}
+		part := strings.TrimSuffix(f.Path, ".txt")
+		sets[strings.TrimSuffix(part, path.Ext(part))] += f.Entries
+	}
+	return sets
 }
 
 // changed lists the paths whose content differs from the previous manifest, or that it does not
