@@ -166,6 +166,7 @@ go test ./...
 Other modules require a tagged version: `go get github.com/openweir/subconv@latest`. Every push
 to `main` that passes CI is released automatically from its
 [Conventional Commits](https://www.conventionalcommits.org/): `feat` bumps the minor version,
-`fix` and `perf` the patch, and `docs`, `refactor`, `test`, `ci` and `chore` release nothing.
-Versions stay below 1.0.0 while the API settles. Releases carry notes only; there are no
-binaries to download.
+`fix` and `perf` the patch, a breaking change the major version, and `docs`, `refactor`,
+`test`, `ci` and `chore` release nothing. A major version above 1 also changes the module path
+to `github.com/openweir/subconv/vN`. Releases carry notes only; there are no binaries to
+download.
