@@ -125,10 +125,10 @@ jobs:
           # changed.txt names such paths too (removed files included); the purge puts them in URLs.
           cd "$art/branch"
           export LC_ALL=C
-          paths='^(manifest\.json|template\.yaml|README\.md|NOTICE\.md|(LICENSES|providers)(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+)$'
+          paths='^(manifest\.json|template\.yaml|regions\.json|README\.md|NOTICE\.md|(LICENSES|providers)(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+)$'
           odd=$(find . -mindepth 1 \( \( ! -type f ! -type d \) -o -name '.*' -o -name '*[!A-Za-z0-9._-]*' \) -print)
           stray=$({ find . -type f -printf '%P\n'; cat ../changed.txt; } | grep -Ev "$paths" || true)
-          missing=$(for f in manifest.json template.yaml; do [ -f "$f" ] || echo "$f (missing)"; done)
+          missing=$(for f in manifest.json template.yaml regions.json; do [ -f "$f" ] || echo "$f (missing)"; done)
           if [ -n "$odd$stray$missing" ]; then
             echo "::error::The artifact is not the rules branch:"
             printf '%s\n' "$odd" "$stray" "$missing" | sed '/^$/d; s/^/  /'
