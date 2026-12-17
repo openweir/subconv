@@ -126,9 +126,8 @@ func TestValidate(t *testing.T) {
 	}
 }
 
-// Client settings, like those of dler-io's Head*.yaml, never pass.
-// Group names with emoji, variation selectors included, as the branch's template has them, in
-// the quoting go-yaml writes and plain.
+// Group names with emoji, variation selectors included, as earlier templates had them, in the
+// quoting go-yaml writes and plain.
 func TestValidateEmojiNames(t *testing.T) {
 	template := `proxy-groups:
   - name: "🚀 Proxy"
@@ -158,6 +157,7 @@ rules:
 	}
 }
 
+// Client settings, like those of dler-io's Head*.yaml, never pass.
 func TestValidateRefusesClientSettings(t *testing.T) {
 	for _, extra := range []string{
 		"port: 6152", "socks-port: 6153", "mixed-port: 8899", "redir-port: 7892", "tproxy-port: 7893",

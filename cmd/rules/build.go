@@ -16,7 +16,6 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/openweir/subconv/internal/model"
 	"github.com/openweir/subconv/rules"
 )
 
@@ -380,8 +379,7 @@ func renderTemplate(t *tmpl, src *source, layout string, providers *yaml.Node, r
 	if err := enc.Close(); err != nil {
 		return nil, err
 	}
-	// Emoji in group names, as themselves rather than escaped.
-	return model.Readable([]byte(out.String())), nil
+	return []byte(out.String()), nil
 }
 
 // checkGroupsUsed refuses groups that no rule reaches, directly or through other groups.

@@ -90,10 +90,10 @@ OpenWrt plugin does. A cached template gets the configured host fewest hops away
 
 The template mirrors dler-io/Rules' layout `Clash/Rule.yaml`: its rules in their order, every
 rule set mirrored on the branch. The proxy groups are ours (`cmd/rules/config.yaml`, the only
-place their names come from); there are no region groups. They are listed as clients show
-them, which is not the order rules match in: 🚀 Proxy, 🎯 Domestic and 🐟 Others first, then
-🛑 AdBlock and the services, ♻️ Auto last. The OpenWeir panel installs the same groups, in the
-same order, with the same rules.
+place their names come from), plain names without emoji; there are no region groups. They are
+listed as clients show them, which is not the order rules match in: Proxy, Domestic and Others
+first, then AdBlock and the services, Auto last. The OpenWeir panel installs the same groups, in
+the same order, with the same rules.
 
 Entries the layout's rule sets lack come from `additions` in the config, by the layout's name
 for the set: they are merged into its content before it is split, so the files on the branch
@@ -111,35 +111,33 @@ Figures from the 2026-11-26 build. It loads in OpenWeir mihomo with every entry 
 resolving domains (`no-resolve`, in the rule or in its rule set's entries), so domain
 connections are not resolved before the rules that decide them by name.
 
-It routes ads to 🛑 AdBlock (REJECT, DIRECT or Proxy), each service to its group, mainland China
-(domains, then IP ranges) to 🎯 Domestic, private networks direct, the rest of China by GEOIP to
-🎯 Domestic, and everything else to 🐟 Others. 🚀 Proxy offers ♻️ Auto, DIRECT and every node;
-♻️ Auto is a url-test of every node; 🎯 Domestic offers DIRECT or 🚀 Proxy, 🐟 Others 🚀 Proxy or
-🎯 Domestic. The service groups offer 🚀 Proxy, ♻️ Auto, DIRECT and every node; those reachable
-from mainland China offer DIRECT first.
+It routes ads to AdBlock (REJECT, DIRECT or Proxy), each service to its group, mainland China
+(domains, then IP ranges) to Domestic, private networks direct, the rest of China by GEOIP to
+Domestic, and everything else to Others. Proxy offers Auto, DIRECT and every node; Auto is a
+url-test of every node; Domestic offers DIRECT or Proxy, Others Proxy or Domestic. The service
+groups offer Proxy, Auto, DIRECT and every node; those reachable from mainland China offer
+DIRECT first.
 
 | Group | Layout policy | | Group | Layout policy |
 | --- | --- | --- | --- | --- |
-| 🚀 Proxy | Proxy | | 🎓 Scholar | Scholar |
-| ♻️ Auto | (url-test) | | 📶 Speedtest | Speedtest |
-| 🎯 Domestic | Domestic | | 🎮 Steam | Steam |
-| 🐟 Others | Others | | 🎵 TikTok | TikTok |
-| 🛑 AdBlock | AdBlock | | ✈️ Telegram | Telegram |
-| 🎥 Netflix | Netflix | | 💬 Discord | Discord |
-| 🏰 Disney Plus | Disney Plus | | 💰 Crypto | Crypto |
-| 📹 YouTube | YouTube | | 💳 PayPal | PayPal |
-| 🎬 Max | Max | | 📢 Google FCM | Google FCM |
-| 🎧 Spotify | Spotify | | 🤖 AI Suite | AI Suite |
-| 🌍 Streaming | Asian TV, Global TV | | 📺 Apple TV | Apple TV |
-| 🏮 CN Mainland TV | CN Mainland TV (DIRECT first) | | 🔔 Apple Push | Apple Push (DIRECT first) |
-| Ⓜ️ Microsoft | Microsoft (DIRECT first) | | 🍎 Apple Services | Apple Services (DIRECT first) |
-| 🕹️ miHoYo | miHoYo (DIRECT first) | | | |
+| Proxy | Proxy | | Scholar | Scholar |
+| Auto | (url-test) | | Speedtest | Speedtest |
+| Domestic | Domestic | | Steam | Steam |
+| Others | Others | | TikTok | TikTok |
+| AdBlock | AdBlock | | Telegram | Telegram |
+| Netflix | Netflix | | Discord | Discord |
+| Disney Plus | Disney Plus | | Crypto | Crypto |
+| YouTube | YouTube | | PayPal | PayPal |
+| Max | Max | | Google FCM | Google FCM |
+| Spotify | Spotify | | AI Suite | AI Suite |
+| Streaming | Asian TV, Global TV | | Apple TV | Apple TV |
+| CN Mainland TV | CN Mainland TV (DIRECT first) | | Apple Push | Apple Push (DIRECT first) |
+| Microsoft | Microsoft (DIRECT first) | | Apple Services | Apple Services (DIRECT first) |
+| miHoYo | miHoYo (DIRECT first) | | | |
 
 The names come only from `cmd/rules/config.yaml`: `policies` maps the layout's policies to the
 groups, which is how dler-io's Asian TV and Global TV, region pickers for regional streaming
-services, both go to 🌍 Streaming, keeping the rules' order. The template writes the emoji as
-themselves (go-yaml would escape those outside the Basic Multilingual Plane); names are matched
-exactly, variation selectors (U+FE0F) included.
+services, both go to Streaming, keeping the rules' order. Names are matched exactly.
 
 ### Schema
 

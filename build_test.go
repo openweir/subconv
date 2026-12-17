@@ -13,27 +13,27 @@ import (
 	"github.com/openweir/subconv/rules"
 )
 
-// A routing template as the rules branch serves it, with emoji names, a filtered group and a
-// rule provider on the branch.
+// A routing template as the rules branch serves it, with a filtered group and a rule provider
+// on the branch.
 const testTemplate = `proxy-groups:
-  - name: "🚀 Proxy"
+  - name: Proxy
     type: select
-    proxies: [♻️ Auto, DIRECT]
+    proxies: [Auto, DIRECT]
     include-all: true
     exclude-filter: (?i)expire|traffic|剩余
-  - name: ♻️ Auto
+  - name: Auto
     type: url-test
     include-all: true
     exclude-filter: (?i)expire|traffic|剩余
     url: https://www.gstatic.com/generate_204
     interval: 300
-  - name: "🇭🇰 Hong Kong"
+  - name: Hong Kong
     type: url-test
     include-all: true
     filter: (?i)hk|香港
-  - name: "🎯 Domestic"
+  - name: Domestic
     type: select
-    proxies: [DIRECT, "🚀 Proxy"]
+    proxies: [DIRECT, Proxy]
 rule-providers:
   LAN:
     type: http
@@ -44,9 +44,9 @@ rule-providers:
     interval: 86400
 rules:
   - RULE-SET,LAN,DIRECT
-  - "DOMAIN-SUFFIX,hk.example,🇭🇰 Hong Kong"
-  - "GEOIP,CN,🎯 Domestic"
-  - "MATCH,🚀 Proxy"
+  - DOMAIN-SUFFIX,hk.example,Hong Kong
+  - GEOIP,CN,Domestic
+  - MATCH,Proxy
 `
 
 // branch serves a rules branch with the template; status, when set, is its answer instead.
@@ -173,10 +173,10 @@ func TestBuildApplies(t *testing.T) {
 		}
 	}
 	want := map[string][]string{
-		"🚀 Proxy":      {"♻️ Auto", "DIRECT", "HK 01", "JP 01", "香港 02"},
-		"♻️ Auto":      {"HK 01", "JP 01", "香港 02"},
-		"🇭🇰 Hong Kong": {"HK 01", "香港 02"},
-		"🎯 Domestic":   {"DIRECT", "🚀 Proxy"},
+		"Proxy":     {"Auto", "DIRECT", "HK 01", "JP 01", "香港 02"},
+		"Auto":      {"HK 01", "JP 01", "香港 02"},
+		"Hong Kong": {"HK 01", "香港 02"},
+		"Domestic":  {"DIRECT", "Proxy"},
 	}
 	for name, members := range want {
 		if !slices.Equal(groups[name], members) {
@@ -187,7 +187,7 @@ func TestBuildApplies(t *testing.T) {
 	if provider.String("url") != b.srv.URL+"/providers/dler/lan.classical.txt" || provider.String("path") != "./rules/openweir/dler/lan.classical.txt" {
 		t.Errorf("provider %v", provider)
 	}
-	if !slices.Equal(result.Rules, []string{"RULE-SET,LAN,DIRECT", "DOMAIN-SUFFIX,hk.example,🇭🇰 Hong Kong", "GEOIP,CN,🎯 Domestic", "MATCH,🚀 Proxy"}) {
+	if !slices.Equal(result.Rules, []string{"RULE-SET,LAN,DIRECT", "DOMAIN-SUFFIX,hk.example,Hong Kong", "GEOIP,CN,Domestic", "MATCH,Proxy"}) {
 		t.Errorf("rules %v", result.Rules)
 	}
 	if result.RuleStats.Total != 0 || len(result.Proxies) != 4 {
@@ -206,7 +206,7 @@ func TestBuildProvidersAndEmptyGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, g := range result.Groups {
-		if g.String("name") == "🇭🇰 Hong Kong" {
+		if g.String("name") == "Hong Kong" {
 			if g.String("filter") != "(?i)hk|香港" || len(g.Value("use").([]any)) != 1 || g.Value("proxies") != nil {
 				t.Errorf("Hong Kong %v", g)
 			}
@@ -219,11 +219,11 @@ func TestBuildProvidersAndEmptyGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, g := range result.Groups {
-		if g.String("name") == "🇭🇰 Hong Kong" {
+		if g.String("name") == "Hong Kong" {
 			t.Errorf("an empty group stays: %v", g)
 		}
 	}
-	if slices.Contains(result.Rules, "DOMAIN-SUFFIX,hk.example,🇭🇰 Hong Kong") || len(result.Rules) != 3 {
+	if slices.Contains(result.Rules, "DOMAIN-SUFFIX,hk.example,Hong Kong") || len(result.Rules) != 3 {
 		t.Errorf("rules %v", result.Rules)
 	}
 }
@@ -265,7 +265,7 @@ func TestBuildHead(t *testing.T) {
 		if strings.HasPrefix(string(yaml), Head) != head || strings.Count(string(yaml), "mixed-port: 9347") != map[bool]int{false: 0, true: 1}[head] {
 			t.Errorf("head %v:\n%s", head, yaml)
 		}
-		if !strings.Contains(string(yaml), "\nproxies:\n") && head || !strings.Contains(string(yaml), "🚀 Proxy") {
+		if !strings.Contains(string(yaml), "\nproxies:\n") && head || !strings.Contains(string(yaml), "name: Proxy") {
 			t.Errorf("parts:\n%s", yaml)
 		}
 	}
