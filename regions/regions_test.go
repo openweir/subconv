@@ -1,6 +1,7 @@
 package regions
 
 import (
+	"bytes"
 	"encoding/json"
 	"testing"
 )
@@ -70,5 +71,31 @@ func TestNameAndFlag(t *testing.T) {
 	}
 	if _, ok := Get("ZZ"); ok {
 		t.Error("ZZ is not a region")
+	}
+}
+
+func TestParse(t *testing.T) {
+	table, err := Parse([]byte(`[{"code":"KE","lon":36.8,"lat":-1.3,"names":{"en":"Kenya"},"words":["kenya","内罗毕"],"codes":["KE"]}]`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if table.Of("内罗毕 01") != "KE" || table.Of("KE-02") != "KE" || table.Of("Tokyo") != "" {
+		t.Error("a parsed table places names by its own regions")
+	}
+	if !bytes.Equal(Default().JSON(), JSON()) || len(Default().All()) != len(All()) {
+		t.Error("the default table is the built-in one")
+	}
+	for _, bad := range []string{
+		`[]`, `{}`,
+		`[{"code":"ke","names":{"en":"Kenya"},"words":["kenya"]}]`,
+		`[{"code":"ZZ","names":{"en":"Other"},"words":["other"]}]`,
+		`[{"code":"KE","names":{"en":"Kenya"},"words":["Kenya"]}]`,
+		`[{"code":"KE","names":{"zh-CN":"肯尼亚"},"words":["kenya"]}]`,
+		`[{"code":"KE","lat":91,"names":{"en":"Kenya"},"words":["kenya"]}]`,
+		`[{"code":"KE","names":{"en":"Kenya"},"words":["kenya"]},{"code":"KE","names":{"en":"Kenya"},"words":["kenya"]}]`,
+	} {
+		if _, err := Parse([]byte(bad)); err == nil {
+			t.Errorf("Parse(%s) passed", bad)
+		}
 	}
 }

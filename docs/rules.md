@@ -14,6 +14,7 @@ by its own defaults until a later fetch succeeds.
 ```
 manifest.json                 every file below, with size, SHA-256, source, license and dates
 template.yaml                 the routing template
+regions.json                  the newest region table (package regions), for clients to update theirs
 providers/<source>/<set>.<part>.mrs   domain and IP parts in mihomo's binary format
 providers/<source>/<set>.<part>.txt   every part in mihomo's text format (the .mrs files' source)
 NOTICE.md                     attribution: each source, its license and notice

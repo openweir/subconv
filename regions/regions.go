@@ -18,6 +18,9 @@ package regions
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -42,33 +45,80 @@ type Region struct {
 	Last bool `json:"last,omitempty"`
 }
 
-var table = func() []Region {
-	var regions []Region
-	if err := json.Unmarshal(data, &regions); err != nil {
-		panic("regions: " + err.Error())
-	}
-	return regions
-}()
-
-// JSON returns the table as clients in other languages read it.
-func JSON() []byte { return append([]byte(nil), data...) }
-
-// All returns the regions in table order.
-func All() []Region {
-	out := make([]Region, len(table))
-	copy(out, table)
-	return out
+// A Table is a version of the region table: the one built in ([Default]) or a newer one a client
+// downloaded ([Parse]).
+type Table struct {
+	regions []Region
+	raw     []byte
 }
 
+var defaultTable = func() *Table {
+	t, err := Parse(data)
+	if err != nil {
+		panic("regions: " + err.Error())
+	}
+	return t
+}()
+
+// Default returns the table built into this package.
+func Default() *Table { return defaultTable }
+
+// Parse reads a table as [Table.JSON] writes it. It refuses one that repeats a code, misses a
+// name in English or a place name, or puts a region off the map.
+func Parse(data []byte) (*Table, error) {
+	var regions []Region
+	if err := json.Unmarshal(data, &regions); err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	for _, region := range regions {
+		code := region.Code
+		if len(code) != 2 || code[0] < 'A' || code[0] > 'Z' || code[1] < 'A' || code[1] > 'Z' || code == "ZZ" || seen[code] {
+			return nil, fmt.Errorf("region code %q", code)
+		}
+		seen[code] = true
+		if region.Names["en"] == "" || len(region.Words) == 0 || region.Lon < -180 || region.Lon > 180 || region.Lat < -90 || region.Lat > 90 {
+			return nil, fmt.Errorf("region %s is incomplete", code)
+		}
+		for _, word := range region.Words {
+			if word == "" || word != strings.ToLower(word) {
+				return nil, fmt.Errorf("region %s: place name %q", code, word)
+			}
+		}
+	}
+	if len(regions) == 0 {
+		return nil, errors.New("no regions")
+	}
+	return &Table{regions: regions, raw: append([]byte(nil), data...)}, nil
+}
+
+// JSON returns the table as clients in other languages read it.
+func (t *Table) JSON() []byte { return append([]byte(nil), t.raw...) }
+
+// All returns the regions in table order.
+func (t *Table) All() []Region { return slices.Clone(t.regions) }
+
 // Get returns the region with the code.
-func Get(code string) (Region, bool) {
-	for _, region := range table {
+func (t *Table) Get(code string) (Region, bool) {
+	for _, region := range t.regions {
 		if region.Code == code {
 			return region, true
 		}
 	}
 	return Region{}, false
 }
+
+// JSON returns the built-in table as clients in other languages read it.
+func JSON() []byte { return defaultTable.JSON() }
+
+// All returns the regions of the built-in table in its order.
+func All() []Region { return defaultTable.All() }
+
+// Get returns the region of the built-in table with the code.
+func Get(code string) (Region, bool) { return defaultTable.Get(code) }
+
+// Of returns the code of the region the built-in table places a node's name in, or "".
+func Of(name string) string { return defaultTable.Of(name) }
 
 // Name returns the region's name in the language of a BCP 47 tag, in English when the table has
 // none in it. Chinese is simplified unless the tag says traditional or a place that writes it.
@@ -96,28 +146,28 @@ func (r Region) Flag() string {
 }
 
 // Of returns the code of the region a node's name says it is in, or "" when it names none.
-func Of(name string) string {
+func (t *Table) Of(name string) string {
 	text := strings.ToLower(name)
-	if code := longest(text, false); code != "" {
+	if code := t.longest(text, false); code != "" {
 		return code
 	}
-	if code := flag(name); code != "" {
+	if code := t.flag(name); code != "" {
 		return code
 	}
-	for _, region := range table {
+	for _, region := range t.regions {
 		for _, code := range region.Codes {
 			if standsAlone(name, code, region.Last) {
 				return region.Code
 			}
 		}
 	}
-	return longest(text, true)
+	return t.longest(text, true)
 }
 
-func longest(text string, last bool) string {
+func (t *Table) longest(text string, last bool) string {
 	compact := strings.Join(strings.Fields(text), "")
 	best, size := "", 0
-	for _, region := range table {
+	for _, region := range t.regions {
 		if region.Last != last {
 			continue
 		}
@@ -146,12 +196,12 @@ func latin(word string) bool {
 	return true
 }
 
-func flag(name string) string {
+func (t *Table) flag(name string) string {
 	runes := []rune(name)
 	for i := 0; i+1 < len(runes); i++ {
 		if indicator(runes[i]) && indicator(runes[i+1]) {
 			code := string([]rune{runes[i] - 0x1F1E6 + 'A', runes[i+1] - 0x1F1E6 + 'A'})
-			if _, ok := Get(code); ok {
+			if _, ok := t.Get(code); ok {
 				return code
 			}
 			i++

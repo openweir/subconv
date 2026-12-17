@@ -16,6 +16,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/openweir/subconv/regions"
 	"github.com/openweir/subconv/rules"
 )
 
@@ -71,6 +72,9 @@ func (b *builder) build(ctx context.Context) ([]string, error) {
 		return nil, fmt.Errorf("template: %w", err)
 	}
 	if err := b.licenses(ctx); err != nil {
+		return nil, err
+	}
+	if err := b.write(rules.RegionsPath, regions.JSON(), rules.File{Kind: "regions"}); err != nil {
 		return nil, err
 	}
 	if err := b.write("NOTICE.md", []byte(b.notice()), rules.File{Kind: "notice"}); err != nil {

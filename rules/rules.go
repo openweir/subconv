@@ -31,6 +31,8 @@ const Placeholder = "{rules}"
 const (
 	ManifestPath = "manifest.json"
 	TemplatePath = "template.yaml"
+	// RegionsPath is the newest region table, which clients load with regions.Parse.
+	RegionsPath = "regions.json"
 )
 
 // MaxTemplateSize bounds the template a manifest may list (the branch's is about 20 KiB), so that
@@ -82,7 +84,7 @@ type File struct {
 	SHA256 string `json:"sha256"`
 	// Updated is the date (YYYY-MM-DD) the content last changed.
 	Updated string `json:"updated"`
-	// Kind is template, rule-set, license or notice.
+	// Kind is template, regions (the [regions] table at [RegionsPath]), rule-set, license or notice.
 	Kind string `json:"kind"`
 	// Behavior, Format and Entries describe a rule set as mihomo reads it.
 	Behavior string `json:"behavior,omitempty"`
