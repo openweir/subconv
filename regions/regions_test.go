@@ -19,6 +19,9 @@ func TestOf(t *testing.T) {
 		"Premium 100GB": "", "🇰🇪 Nairobi": "KE", "肯尼亚 01": "KE", "Romania 01": "RO", "Somalia": "SO",
 		"Papua New Guinea": "PG", "巴布亚新几内亚": "PG", "索马里": "SO", "New Jersey 01": "US", "AI 专线": "",
 		"Netflix NF": "", "内蒙古": "", "南韓 01": "KR", "North Korea": "KP",
+		"🇺🇲 US 01": "US", "🇺🇲 USA-LA": "US", "🇺🇲 美西 02": "US", "🇨🇳 TW 01": "TW", "🇨🇳 Node": "CN",
+		"🇺🇸 US Atlanta Georgia": "US", "US Atlanta Georgia": "US", "Jersey City US": "US", "Georgia 01": "GE", "Jersey": "JE",
+		"上海 地区": "", "🇭🇰 HK | To Go": "HK", "HK | To Go": "HK", "Togo 01": "TG", "İstanbul": "TR",
 	} {
 		if got := Of(name); got != want {
 			t.Errorf("Of(%q) = %q, want %q", name, got, want)
@@ -60,8 +63,14 @@ func TestNameAndFlag(t *testing.T) {
 			t.Errorf("Name(%q) = %q, want %q", tag, got, want)
 		}
 	}
-	if tw, _ := Get("TW"); tw.Name("zh-Hant-HK") != "台灣" || tw.Name("zh-Hans") != "台湾" {
-		t.Errorf("TW is %q / %q", tw.Name("zh-Hant-HK"), tw.Name("zh-Hans"))
+	tw, _ := Get("TW")
+	for tag, want := range map[string]string{
+		"zh-Hant-HK": "台灣", "zh-Hans": "台湾", "zh-Hans-TW": "台湾", "zh_Hans_HK": "台湾", "zh-Hant-CN": "台灣",
+		"zh-TW": "台灣", "zh-MO": "台灣", "zh-SG": "台湾",
+	} {
+		if got := tw.Name(tag); got != want {
+			t.Errorf("TW Name(%q) = %q, want %q", tag, got, want)
+		}
 	}
 	if len(All()) < 240 {
 		t.Errorf("the table has %d regions", len(All()))
@@ -81,6 +90,9 @@ func TestParse(t *testing.T) {
 	}
 	if table.Of("内罗毕 01") != "KE" || table.Of("KE-02") != "KE" || table.Of("Tokyo") != "" {
 		t.Error("a parsed table places names by its own regions")
+	}
+	if blank, err := Parse([]byte(`[{"code":"KE","names":{"en":"Kenya"},"words":["kenya"," "],"codes":[""]}]`)); err != nil || blank.Of("Nairobi") != "" {
+		t.Error("an empty code or place name says nothing")
 	}
 	if !bytes.Equal(Default().JSON(), JSON()) || len(Default().All()) != len(All()) {
 		t.Error("the default table is the built-in one")

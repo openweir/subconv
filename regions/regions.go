@@ -3,16 +3,21 @@
 // languages, and how a node's name says it. Its data is [JSON], which clients in other languages read
 // as it is, so that every client places a node the same way.
 //
-// The table holds every region of the tz database's zone.tab. Names come from CLDR, short form,
-// with the regions proxies usually sit in named as clients have always shown them; places sit at
-// a usual exit city, or else at zone.tab's first zone.
+// The table holds every region of the tz database's zone.tab but the U.S. Outlying Islands, whose
+// code and flag stand for the United States, as providers use them. Names come from CLDR, short
+// form, with the regions proxies usually sit in named as clients have always shown them; places sit
+// at a usual exit city, or else at zone.tab's first zone.
 //
-// [Of] reads a name in four passes, so that a more specific mention wins: the longest place name
-// of any region but the last ones ("印度尼西亚" over "印度", "Papua New Guinea" over "Guinea"), with
-// a Latin name standing as a word ("Oman" is not in "Romania"); then a flag emoji; then a code such
-// as HK or USA standing as a word, which only the regions proxies usually sit in have, since codes
-// like AI or TV are common words in node names; then the place names of the last regions (the
-// mainland, which "中国香港" or "China Telecom" also mention).
+// [Of] reads a name in five passes, so that a more specific mention wins: a flag emoji of any
+// region but the last ones, a flag being the region with its code, else the first region whose
+// codes hold it; then the longest place name of those regions ("印度尼西亚" over "印度", "Papua New
+// Guinea" over "Guinea"), never read across the name's spaces ("上海 地区" does not say 海地), and a
+// Latin one standing as a word ("Oman" is not in "Romania"), with or without its own spaces
+// ("HongKong"); then a code such as HK or USA standing as a word, which only the regions proxies
+// usually sit in have, since codes like AI or TV are common words in node names; then the place
+// names of the last regions, and last their flags. The last regions are the mainland, which
+// "中国香港" or "China Telecom" also mention and whose flag some providers put on Taiwan's nodes,
+// and Jersey and Georgia, also places in the United States.
 package regions
 
 import (
@@ -39,9 +44,10 @@ type Region struct {
 	Names map[string]string `json:"names"`
 	// Words are the place names that put a node here, in lowercase.
 	Words []string `json:"words"`
-	// Codes are the codes that put a node here when they stand as a word, matched as written.
+	// Codes are the codes that put a node here when they stand as a word, matched as written, or
+	// as a flag that no region's code is.
 	Codes []string `json:"codes"`
-	// Last regions are named last, after every other pass.
+	// Last regions are named last: their place names and flags count only after every other pass.
 	Last bool `json:"last,omitempty"`
 }
 
@@ -121,17 +127,19 @@ func Get(code string) (Region, bool) { return defaultTable.Get(code) }
 func Of(name string) string { return defaultTable.Of(name) }
 
 // Name returns the region's name in the language of a BCP 47 tag, in English when the table has
-// none in it. Chinese is simplified unless the tag says traditional or a place that writes it.
+// none in it. Chinese is in the tag's script, else traditional for a place that writes it, else
+// simplified.
 func (r Region) Name(tag string) string {
 	tag = strings.ToLower(strings.ReplaceAll(tag, "_", "-"))
 	language, rest, _ := strings.Cut(tag, "-")
 	key := language
 	if language == "zh" {
 		key = "zh-CN"
-		for _, part := range strings.Split(rest, "-") {
-			if part == "hant" || part == "tw" || part == "hk" || part == "mo" {
-				key = "zh-TW"
-			}
+		parts := strings.Split(rest, "-")
+		if !slices.Contains(parts, "hans") && slices.ContainsFunc(parts, func(part string) bool {
+			return part == "hant" || part == "tw" || part == "hk" || part == "mo"
+		}) {
+			key = "zh-TW"
 		}
 	}
 	if name, ok := r.Names[key]; ok {
@@ -147,11 +155,11 @@ func (r Region) Flag() string {
 
 // Of returns the code of the region a node's name says it is in, or "" when it names none.
 func (t *Table) Of(name string) string {
-	text := strings.ToLower(name)
-	if code := t.longest(text, false); code != "" {
+	text := strings.Join(strings.Fields(strings.ToLower(name)), " ")
+	if code := t.flag(name, false); code != "" {
 		return code
 	}
-	if code := t.flag(name); code != "" {
+	if code := t.longest(text, false); code != "" {
 		return code
 	}
 	for _, region := range t.regions {
@@ -161,18 +169,20 @@ func (t *Table) Of(name string) string {
 			}
 		}
 	}
-	return t.longest(text, true)
+	if code := t.longest(text, true); code != "" {
+		return code
+	}
+	return t.flag(name, true)
 }
 
 func (t *Table) longest(text string, last bool) string {
-	compact := strings.Join(strings.Fields(text), "")
 	best, size := "", 0
 	for _, region := range t.regions {
 		if region.Last != last {
 			continue
 		}
 		for _, word := range region.Words {
-			if n := utf8.RuneCountInString(word); n > size && says(text, compact, word) {
+			if n := utf8.RuneCountInString(word); n > size && says(text, word) {
 				best, size = region.Code, n
 			}
 		}
@@ -180,11 +190,12 @@ func (t *Table) longest(text string, last bool) string {
 	return best
 }
 
-func says(text, compact, word string) bool {
+func says(text, word string) bool {
+	joined := strings.Join(strings.Fields(word), "")
 	if !latin(word) {
-		return strings.Contains(compact, strings.Join(strings.Fields(word), ""))
+		return strings.Contains(text, word) || strings.Contains(text, joined)
 	}
-	return standsAlone(text, word, false) || standsAlone(compact, strings.Join(strings.Fields(word), ""), false)
+	return standsAlone(text, word, false) || standsAlone(text, joined, false)
 }
 
 func latin(word string) bool {
@@ -196,13 +207,13 @@ func latin(word string) bool {
 	return true
 }
 
-func (t *Table) flag(name string) string {
+func (t *Table) flag(name string, last bool) string {
 	runes := []rune(name)
 	for i := 0; i+1 < len(runes); i++ {
 		if indicator(runes[i]) && indicator(runes[i+1]) {
 			code := string([]rune{runes[i] - 0x1F1E6 + 'A', runes[i+1] - 0x1F1E6 + 'A'})
-			if _, ok := t.Get(code); ok {
-				return code
+			if region, ok := t.flagged(code); ok && region.Last == last {
+				return region.Code
 			}
 			i++
 		}
@@ -210,11 +221,26 @@ func (t *Table) flag(name string) string {
 	return ""
 }
 
+func (t *Table) flagged(code string) (Region, bool) {
+	if region, ok := t.Get(code); ok {
+		return region, true
+	}
+	for _, region := range t.regions {
+		if slices.Contains(region.Codes, code) {
+			return region, true
+		}
+	}
+	return Region{}, false
+}
+
 func indicator(char rune) bool { return char >= 0x1F1E6 && char <= 0x1F1FF }
 
 // standsAlone reports whether code is in name with no ASCII letter on either side; a strict code
 // (the mainland's CN) must not run into a digit either, as in the line name CN2.
 func standsAlone(name, code string, strict bool) bool {
+	if code == "" {
+		return false
+	}
 	for from := 0; ; {
 		at := strings.Index(name[from:], code)
 		if at < 0 {
