@@ -23,6 +23,7 @@ func TestOf(t *testing.T) {
 		"🇺🇸 US Atlanta Georgia": "US", "US Atlanta Georgia": "US", "Jersey City US": "US", "Georgia 01": "GE", "Jersey": "JE",
 		"上海 地区": "", "🇭🇰 HK | To Go": "HK", "HK | To Go": "HK", "Togo 01": "TG", "İstanbul": "TR",
 		"Bouvet Island": "BV", "布韦岛": "BV", "🇧🇻 Node": "BV", "赫德岛和麦克唐纳群岛 01": "HM", "🇭🇲 01": "HM",
+		"U.S. Outlying Islands": "UM", "美国本土外小岛屿": "UM", "🇺🇲 Node 3": "US", "🇺🇲": "US", "UM 01": "US",
 		"シンガポール 01": "SG", "ドイツ 02": "DE", "アルゼンチン": "AR", "독일 03": "DE", "대한민국 01": "KR", "미국 서부": "US",
 		"Deutschland 04": "DE", "Vereinigte Staaten": "US", "Südkorea": "KR", "Österreich 01": "AT", "Estados Unidos 05": "US",
 		"Japón 01": "JP", "Royaume-Uni": "GB", "Reino Unido 02": "GB", "Paesi Bassi": "NL", "Brasil 01": "BR",

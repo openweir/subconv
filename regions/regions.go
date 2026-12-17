@@ -3,10 +3,9 @@
 // languages, and how a node's name says it. Its data is [JSON], which clients in other languages read
 // as it is, so that every client places a node the same way.
 //
-// The table holds every region of ISO 3166-1 but the U.S. Outlying Islands, whose code and flag
-// stand for the United States, as providers use them. Names come from CLDR, short form, with the
-// regions proxies usually sit in named as clients have always shown them; places sit at a usual
-// exit city, or else at zone.tab's first zone, or else on the island (Bouvet, Heard & McDonald).
+// The table holds every region of ISO 3166-1. Names come from CLDR, short form, with the regions
+// proxies usually sit in named as clients have always shown them; places sit at a usual exit city,
+// or else at zone.tab's first zone, or else on the island (Bouvet, Heard & McDonald).
 // A region's place names are its names in every language and its main cities, but those another
 // place or a common word also says.
 //
