@@ -22,6 +22,17 @@ func TestOf(t *testing.T) {
 		"🇺🇲 US 01": "US", "🇺🇲 USA-LA": "US", "🇺🇲 美西 02": "US", "🇨🇳 TW 01": "TW", "🇨🇳 Node": "CN",
 		"🇺🇸 US Atlanta Georgia": "US", "US Atlanta Georgia": "US", "Jersey City US": "US", "Georgia 01": "GE", "Jersey": "JE",
 		"上海 地区": "", "🇭🇰 HK | To Go": "HK", "HK | To Go": "HK", "Togo 01": "TG", "İstanbul": "TR",
+		"Bouvet Island": "BV", "布韦岛": "BV", "🇧🇻 Node": "BV", "赫德岛和麦克唐纳群岛 01": "HM", "🇭🇲 01": "HM",
+		"シンガポール 01": "SG", "ドイツ 02": "DE", "アルゼンチン": "AR", "독일 03": "DE", "대한민국 01": "KR", "미국 서부": "US",
+		"Deutschland 04": "DE", "Vereinigte Staaten": "US", "Südkorea": "KR", "Österreich 01": "AT", "Estados Unidos 05": "US",
+		"Japón 01": "JP", "Royaume-Uni": "GB", "Reino Unido 02": "GB", "Paesi Bassi": "NL", "Brasil 01": "BR",
+		"Buenos Aires 01": "AR", "布宜诺斯艾利斯": "AR", "Tel Aviv": "IL", "特拉维夫 02": "IL", "Karachi": "PK",
+		"乌兰巴托": "MN", "Ulaanbaatar": "MN", "蒙古國 01": "MN", "内蒙古 呼和浩特": "", "내몽골": "", "Querétaro": "MX",
+		"Mexico City 01": "MX", "新德里": "IN", "Bangalore": "IN", "Chennai 02": "IN", "Hyderabad": "IN",
+		"St Petersburg": "RU", "St. Petersburg": "RU", "海参崴 01": "RU", "Novosibirsk": "RU", "安卡拉": "TR",
+		"Cape Town": "ZA", "Lagos 01": "NG", "利雅得": "SA", "Bogotá": "CO", "Bogota 01": "CO", "Lima": "PE", "Almaty": "KZ",
+		"Kyiv 01": "UA", "Kraków": "PL", "Milano": "IT", "巴塞罗那": "ES", "Hamina": "FI", "美西 01": "US", "美东 02": "US",
+		"Granada": "", "Santiago": "", "Congo": "", "Salvador 01": "", "Long Island": "", "HK-USA 01": "HK", "香港 USA": "HK",
 	} {
 		if got := Of(name); got != want {
 			t.Errorf("Of(%q) = %q, want %q", name, got, want)
