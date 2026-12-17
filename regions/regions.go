@@ -11,15 +11,15 @@
 // place or a common word also says.
 //
 // [Of] reads a name in five passes, so that a more specific mention wins: a flag emoji of any
-// region but the last ones, a flag being the region with its code, else the first region whose
-// codes hold it; then the longest place name of those regions ("印度尼西亚" over "印度", "Papua New
-// Guinea" over "Guinea"), never read across the name's spaces ("上海 地区" does not say 海地), and a
-// Latin one standing as a word ("Oman" is not in "Romania"), with or without its own spaces
-// ("HongKong"); then a code such as HK or USA standing as a word, which only the regions proxies
-// usually sit in have, since codes like AI or TV are common words in node names; then the place
-// names of the last regions, and last their flags. The last regions are the mainland, which
-// "中国香港" or "China Telecom" also mention and whose flag some providers put on Taiwan's nodes,
-// and Jersey and Georgia, also places in the United States.
+// region but the last ones, a flag being the first region whose codes hold it, else the region with
+// its code (🇺🇲 is the United States, as providers use it); then the longest place name of those
+// regions ("印度尼西亚" over "印度", "Papua New Guinea" over "Guinea"), never read across the name's
+// spaces ("上海 地区" does not say 海地), and a Latin one standing as a word ("Oman" is not in
+// "Romania"), with or without its own spaces ("HongKong"); then a code such as HK or USA standing
+// as a word, which only the regions proxies usually sit in have, since codes like AI or TV are
+// common words in node names; then the place names of the last regions, and last their flags. The
+// last regions are the mainland, which "中国香港" or "China Telecom" also mention and whose flag some
+// providers put on Taiwan's nodes, and Jersey and Georgia, also places in the United States.
 package regions
 
 import (
@@ -47,7 +47,7 @@ type Region struct {
 	// Words are the place names that put a node here, in lowercase.
 	Words []string `json:"words"`
 	// Codes are the codes that put a node here when they stand as a word, matched as written, or
-	// as a flag that no region's code is.
+	// as a flag, before the region whose code it is.
 	Codes []string `json:"codes"`
 	// Last regions are named last: their place names and flags count only after every other pass.
 	Last bool `json:"last,omitempty"`
@@ -224,15 +224,12 @@ func (t *Table) flag(name string, last bool) string {
 }
 
 func (t *Table) flagged(code string) (Region, bool) {
-	if region, ok := t.Get(code); ok {
-		return region, true
-	}
 	for _, region := range t.regions {
 		if slices.Contains(region.Codes, code) {
 			return region, true
 		}
 	}
-	return Region{}, false
+	return t.Get(code)
 }
 
 func indicator(char rune) bool { return char >= 0x1F1E6 && char <= 0x1F1FF }
