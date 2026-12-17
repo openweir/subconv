@@ -24,9 +24,9 @@ env:
         ["@semantic-release/release-notes-generator", {"preset": "conventionalcommits", "presetConfig": {"types": [
           {"type": "feat", "section": "Features"}, {"type": "fix", "section": "Bug Fixes"},
           {"type": "perf", "section": "Performance Improvements"}, {"type": "revert", "section": "Reverts"},
-          {"type": "build", "hidden": true}, {"type": "ci", "hidden": true}, {"type": "docs", "hidden": true},
-          {"type": "chore", "hidden": true}, {"type": "refactor", "hidden": true}, {"type": "test", "hidden": true},
-          {"type": "style", "hidden": true}]}}],
+          {"type": "build", "effect": "hidden"}, {"type": "ci", "effect": "hidden"}, {"type": "docs", "effect": "hidden"},
+          {"type": "chore", "effect": "hidden"}, {"type": "refactor", "effect": "hidden"}, {"type": "test", "effect": "hidden"},
+          {"type": "style", "effect": "hidden"}]}}],
         ["@semantic-release/exec", {"successCmd": "echo version=${nextRelease.version} >> \"$GITHUB_OUTPUT\""}],
         ["@semantic-release/github", {"successComment": false, "failComment": false, "releasedLabels": false}]
       ]
