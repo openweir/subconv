@@ -28,15 +28,17 @@ dates), while keeping it would grow the repository by megabytes a day.
 ## Hosts
 
 The branch is served under the same paths by every jsDelivr-compatible CDN, and by GitHub. In
-order of preference before any was timed ([`rules.DefaultHosts`](../rules/rules.go)):
+order of preference before any was timed ([`rules.DefaultHosts`](../rules/rules.go), from the file
+hosts of [`mirrors`](../mirrors/mirrors.json)):
 
 | Base URL | Operator | Hops |
 | --- | --- | --- |
-| `https://cdn.jsdmirror.com/gh/openweir/subconv@rules` | jsdmirror (Tencent EdgeOne, mainland China) | 2 |
-| `https://fastly.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
-| `https://testingcf.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
-| `https://gcore.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
 | `https://cdn.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
+| `https://cdn.jsdmirror.com/gh/openweir/subconv@rules` | jsdmirror (Tencent EdgeOne, mainland China) | 2 |
+| `https://cdn.jsdmirror.cn/gh/openweir/subconv@rules` | jsdmirror | 2 |
+| `https://fastly.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
+| `https://gcore.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
+| `https://testingcf.jsdelivr.net/gh/openweir/subconv@rules` | jsDelivr | 1 |
 | `https://raw.githubusercontent.com/openweir/subconv/rules` | GitHub | 0 |
 
 The template never names a host: rule provider URLs start with the placeholder `{rules}`, which

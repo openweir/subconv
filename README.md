@@ -47,6 +47,14 @@ the template on this repository's `rules` branch, rebuilt daily from dler-io/Rul
 through jsDelivr-compatible CDNs and GitHub; the `rules` package fetches it, checks it against the
 manifest and caches it — see [docs/rules.md](docs/rules.md).
 
+Two tables the OpenWeir clients share, each also readable as JSON by clients in other languages:
+
+- `regions`: every country and region a node can be in, with its map position, its name in the
+  clients' ten languages and the place names and codes that say it; `regions.Of(name)` places a
+  node by its name.
+- `mirrors`: the hosts that serve a GitHub repository's files and a release's assets, in the order
+  to try them, and `mirrors.Fastest` to time them once.
+
 ## Command line
 
 ```bash

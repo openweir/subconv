@@ -39,8 +39,8 @@ func TestFill(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `url: "https://cdn.jsdmirror.com/gh/openweir/subconv@rules/providers/a.mrs"` + "\n" +
-		`url: "https://cdn.jsdmirror.com/gh/openweir/subconv@rules/providers/b.txt"`
+	want := `url: "https://cdn.jsdelivr.net/gh/openweir/subconv@rules/providers/a.mrs"` + "\n" +
+		`url: "https://cdn.jsdelivr.net/gh/openweir/subconv@rules/providers/b.txt"`
 	if string(got) != want {
 		t.Fatalf("got\n%s", got)
 	}

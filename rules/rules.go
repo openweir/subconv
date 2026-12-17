@@ -20,6 +20,8 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+
+	"github.com/openweir/subconv/mirrors"
 )
 
 // Placeholder stands for the base URL of the branch in the template's rule provider URLs.
@@ -49,17 +51,16 @@ type Host struct {
 	Hops int
 }
 
-var defaultHosts = []Host{
-	{Base: "https://cdn.jsdmirror.com/gh/openweir/subconv@rules", Operator: "jsdmirror", Hops: 2},
-	{Base: "https://fastly.jsdelivr.net/gh/openweir/subconv@rules", Operator: "jsdelivr", Hops: 1},
-	{Base: "https://testingcf.jsdelivr.net/gh/openweir/subconv@rules", Operator: "jsdelivr", Hops: 1},
-	{Base: "https://gcore.jsdelivr.net/gh/openweir/subconv@rules", Operator: "jsdelivr", Hops: 1},
-	{Base: "https://cdn.jsdelivr.net/gh/openweir/subconv@rules", Operator: "jsdelivr", Hops: 1},
-	{Base: "https://raw.githubusercontent.com/openweir/subconv/rules", Operator: "github", Hops: 0},
-}
+var defaultHosts = func() []Host {
+	var hosts []Host
+	for _, mirror := range mirrors.FileHosts("openweir/subconv", "rules") {
+		hosts = append(hosts, Host{Base: mirror.URL, Operator: mirror.Operator, Hops: mirror.Hops})
+	}
+	return hosts
+}()
 
-// DefaultHosts returns the hosts of the branch, in the order to try them before any was timed:
-// the mirror reachable in mainland China first, then jsDelivr's hostnames, then GitHub.
+// DefaultHosts returns the hosts of the branch, in the order to try them before any was timed: the
+// file hosts of [mirrors], jsDelivr and its mirror in mainland China, then GitHub.
 func DefaultHosts() []Host { return slices.Clone(defaultHosts) }
 
 // Manifest lists every file on the branch.

@@ -45,6 +45,12 @@ proxies, err := subconv.ConvertProxies(body)
 dler-io/Rules 重新生成，经兼容 jsDelivr 的 CDN 和 GitHub 分发；`rules` 包负责获取模板、按 manifest
 校验并缓存，详见 [docs/rules.md](docs/rules.md)。
 
+另有两张 OpenWeir 各客户端共用的表，其他语言的客户端可以直接读它们的 JSON：
+
+- `regions`：节点可能所在的所有国家和地区，含地图位置、客户端十种语言的名称，以及用来识别它的地名和代码；
+  `regions.Of(name)` 按节点名判断地区。
+- `mirrors`：GitHub 仓库文件和 Release 文件的镜像主机，按尝试顺序排列；`mirrors.Fastest` 先测一次速度。
+
 ## 命令行
 
 ```bash

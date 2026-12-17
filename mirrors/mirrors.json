@@ -1,0 +1,15 @@
+{
+  "files": [
+    {"url": "https://cdn.jsdelivr.net/gh/{repo}@{ref}/{path}", "operator": "jsdelivr", "hops": 1},
+    {"url": "https://cdn.jsdmirror.com/gh/{repo}@{ref}/{path}", "operator": "jsdmirror", "hops": 2},
+    {"url": "https://cdn.jsdmirror.cn/gh/{repo}@{ref}/{path}", "operator": "jsdmirror", "hops": 2},
+    {"url": "https://fastly.jsdelivr.net/gh/{repo}@{ref}/{path}", "operator": "jsdelivr", "hops": 1},
+    {"url": "https://gcore.jsdelivr.net/gh/{repo}@{ref}/{path}", "operator": "jsdelivr", "hops": 1},
+    {"url": "https://testingcf.jsdelivr.net/gh/{repo}@{ref}/{path}", "operator": "jsdelivr", "hops": 1},
+    {"url": "https://raw.githubusercontent.com/{repo}/{ref}/{path}", "operator": "github", "hops": 0}
+  ],
+  "releases": [
+    {"url": "https://github.com/{repo}/releases/{release}/{file}", "operator": "github", "hops": 0},
+    {"url": "https://gh-proxy.com/https://github.com/{repo}/releases/{release}/{file}", "operator": "gh-proxy", "hops": 1}
+  ]
+}

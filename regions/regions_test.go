@@ -1,0 +1,74 @@
+package regions
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestOf(t *testing.T) {
+	for name, want := range map[string]string{
+		"香港 01": "HK", "🇭🇰 HK-02 IPLC": "HK", "HKG01": "HK", "HK01": "HK", "Hong Kong 03": "HK", "HongKong": "HK",
+		"深港专线 02": "HK", "中国香港 IPLC": "HK", "CN2 GIA 香港": "HK",
+		"🇨🇳 台湾 01": "TW", "🇯🇵 东京 02": "JP", "🇯🇵 Tokyo": "JP", "JP01": "JP",
+		"US-LA 0.1x": "US", "USA 01": "US", "美国 洛杉矶 CN2 GIA": "US", "Los Angeles 01": "US",
+		"RUSSIA 1": "RU", "🇷🇺 Moscow": "RU", "🇩🇪 Node": "DE", "UK-03": "GB", "UK 01": "GB",
+		"印度尼西亚 01": "ID", "印度 孟买": "IN", "澳门 01": "MO", "澳洲 悉尼": "AU", "Singapore Premium": "SG",
+		"回国 上海": "CN", "回国专线": "CN", "Kuala Lumpur": "MY", "São Paulo": "BR",
+		"plus 1": "", "Mars 1": "", "Node 7": "", "HKT 01": "", "CN2 GIA": "", "剩余流量 12 GB": "",
+		"Premium 100GB": "", "🇰🇪 Nairobi": "KE", "肯尼亚 01": "KE", "Romania 01": "RO", "Somalia": "SO",
+		"Papua New Guinea": "PG", "巴布亚新几内亚": "PG", "索马里": "SO", "New Jersey 01": "US", "AI 专线": "",
+		"Netflix NF": "", "内蒙古": "", "南韓 01": "KR", "North Korea": "KP",
+	} {
+		if got := Of(name); got != want {
+			t.Errorf("Of(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestTable(t *testing.T) {
+	seen := map[string]string{}
+	for _, region := range All() {
+		for _, language := range []string{"en", "zh-CN", "zh-TW", "ja", "ko", "de", "fr", "es", "it", "pt"} {
+			if region.Names[language] == "" {
+				t.Errorf("%s has no %s name", region.Code, language)
+			}
+		}
+		if len(region.Code) != 2 || len(region.Words) == 0 {
+			t.Errorf("incomplete region %+v", region)
+		}
+		if region.Lon < -180 || region.Lon > 180 || region.Lat < -90 || region.Lat > 90 {
+			t.Errorf("%s is off the map", region.Code)
+		}
+		for _, code := range append([]string{"code:" + region.Code}, region.Codes...) {
+			if other, ok := seen[code]; ok {
+				t.Errorf("%s is both %s and %s", code, other, region.Code)
+			}
+			seen[code] = region.Code
+		}
+	}
+	var raw []map[string]any
+	if err := json.Unmarshal(JSON(), &raw); err != nil || len(raw) != len(All()) {
+		t.Fatalf("JSON() does not hold the table: %v", err)
+	}
+}
+
+func TestNameAndFlag(t *testing.T) {
+	jp, _ := Get("JP")
+	for tag, want := range map[string]string{"zh": "日本", "zh-CN": "日本", "zh_TW": "日本", "en": "Japan", "fr": "Japon", "ko-KR": "일본", "nl": "Japan"} {
+		if got := jp.Name(tag); got != want {
+			t.Errorf("Name(%q) = %q, want %q", tag, got, want)
+		}
+	}
+	if tw, _ := Get("TW"); tw.Name("zh-Hant-HK") != "台灣" || tw.Name("zh-Hans") != "台湾" {
+		t.Errorf("TW is %q / %q", tw.Name("zh-Hant-HK"), tw.Name("zh-Hans"))
+	}
+	if len(All()) < 240 {
+		t.Errorf("the table has %d regions", len(All()))
+	}
+	if jp.Flag() != "🇯🇵" {
+		t.Errorf("Flag() = %q", jp.Flag())
+	}
+	if _, ok := Get("ZZ"); ok {
+		t.Error("ZZ is not a region")
+	}
+}
