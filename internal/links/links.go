@@ -652,9 +652,16 @@ func shadowsocksR(line string) (model.Object, string) {
 // snell reads the form Shadowrocket imports, which the OpenWeir panel writes:
 // snell://base64(method:psk)@host:port?[plugin=obfs-local;obfs=…&]version=…[&mode=…].
 func snell(line string) (model.Object, string) {
-	u, psk := snellAddress(line)
-	if u == nil {
+	u, err := url.Parse(line)
+	if err != nil || u.Hostname() == "" {
 		return nil, "not a Snell link"
+	}
+	psk := u.User.Username()
+	if decoded, err := body.Base64(psk); err == nil {
+		_, key, found := strings.Cut(string(decoded), ":")
+		if found {
+			psk = key
+		}
 	}
 	q := query(u)
 	port, _ := strconv.Atoi(u.Port())
@@ -681,43 +688,6 @@ func snell(line string) (model.Object, string) {
 		out = proxy.Merge(out, model.New("obfs-opts", model.New("mode", obfs, "host", q.Get("obfs-host"))))
 	}
 	return finish(out, q)
-}
-
-// snellAddress returns a Snell link's address and PSK. Besides the form above it reads the one
-// Shadowrocket shares, which encodes the whole "method:psk@host:port" and keeps the query plain.
-func snellAddress(line string) (*url.URL, string) {
-	rest := line[len("snell://"):]
-	end := strings.IndexAny(rest, "?#")
-	if end < 0 {
-		end = len(rest)
-	}
-	if strings.Contains(rest[:end], "@") {
-		u, err := url.Parse(line)
-		if err != nil || u.Hostname() == "" {
-			return nil, ""
-		}
-		psk := u.User.Username()
-		if decoded, err := body.Base64(psk); err == nil {
-			if _, key, found := strings.Cut(string(decoded), ":"); found {
-				psk = key
-			}
-		}
-		return u, psk
-	}
-	decoded, err := body.Base64(rest[:end])
-	at := bytes.LastIndexByte(decoded, '@')
-	if err != nil || at < 0 {
-		return nil, ""
-	}
-	u, err := url.Parse("snell://" + string(decoded[at+1:]) + rest[end:])
-	if err != nil || u.Hostname() == "" {
-		return nil, ""
-	}
-	psk := string(decoded[:at])
-	if _, key, found := strings.Cut(psk, ":"); found {
-		psk = key
-	}
-	return u, psk
 }
 
 // query parses a link's query on "&" alone. url.Query drops pairs with a ";", which SIP003
