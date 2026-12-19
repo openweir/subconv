@@ -1,3 +1,5 @@
 snell://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpRQTpFeGFjdCtLZXkvRm9yPVNuZWxs@edge.example:443?version=6&userkey=fixture-user#Edge
 snell://strong-password@v5.example:443?version=5&plugin=obfs-local;obfs%3Dhttp#V5
 snell://strong-password@v6.example:443?version=6&obfs=http#V6Obfs
+snell://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTo2ZjFkMmMzYi05YThlLTRmN2QtYjZjNS0wMTIzNDU2Nzg5YWJAc2hhcmVkLmV4YW1wbGU6NDQ5MTE?tfo=1&version=6&mode=default&udp=1#%F0%9F%87%AD%F0%9F%87%B0%20%E9%A6%99%E6%B8%AF%2001
+snell://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpRQTpFeGFjdEBLZXkvRm9yPVNuZWxsQFsyMDAxOmRiODo6Nl06NDQz?version=6&mode=unshaped#Shared6

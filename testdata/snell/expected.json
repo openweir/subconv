@@ -22,6 +22,26 @@
       "obfs-opts": {
         "mode": "http"
       }
+    },
+    {
+      "name": "🇭🇰 香港 01",
+      "type": "snell",
+      "server": "shared.example",
+      "port": 44911,
+      "psk": "6f1d2c3b-9a8e-4f7d-b6c5-0123456789ab",
+      "version": 6,
+      "udp": true,
+      "tfo": true
+    },
+    {
+      "name": "Shared6",
+      "type": "snell",
+      "server": "2001:db8::6",
+      "port": 443,
+      "psk": "QA:Exact@Key/For=Snell",
+      "version": 6,
+      "udp": true,
+      "mode": "unshaped"
     }
   ],
   "proxy-groups": null,
