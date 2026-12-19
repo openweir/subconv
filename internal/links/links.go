@@ -144,6 +144,8 @@ func parse(scheme, line string) (model.Object, string) {
 		out = proxy.Merge(base, model.New(
 			"type", "hysteria2",
 			"password", userinfo(u),
+			"up", or(q.Get("up"), mbps(q.Get("upmbps"))),
+			"down", or(q.Get("down"), mbps(q.Get("downmbps"))),
 			"ports", proxy.PortRanges(strings.Split(or(q.Get("mport"), ports), ",")),
 			"sni", q.Get("sni"),
 			"skip-cert-verify", flag(q, "insecure", "allowInsecure"),

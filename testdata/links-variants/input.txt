@@ -14,3 +14,5 @@ ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwdw==@ss.example.com:8388/?plugin=v2ray-plug
 wg://CgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCk=@w.example.com:51820?publickey=MjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFE=&address=10.0.0.2/32&allowedips=10.0.0.0/8&keepalive=25&reserved=1,2,3#WG
 trojan://pw@noport.example.com#No%20port
 juicity://u:p@j.example.com:443#Juicity
+hysteria2://hy@raw.example.com:443/?up=20&down=100%20Mbps#Hy2%20bandwidth
+hy2://hy@mbps.example.com:443/?upmbps=30&downmbps=150#Hy2%20Mbps

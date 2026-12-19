@@ -204,6 +204,24 @@
         2,
         3
       ]
+    },
+    {
+      "name": "Hy2 bandwidth",
+      "type": "hysteria2",
+      "server": "raw.example.com",
+      "port": 443,
+      "password": "hy",
+      "up": "20",
+      "down": "100 Mbps"
+    },
+    {
+      "name": "Hy2 Mbps",
+      "type": "hysteria2",
+      "server": "mbps.example.com",
+      "port": 443,
+      "password": "hy",
+      "up": "30 Mbps",
+      "down": "150 Mbps"
     }
   ],
   "proxy-groups": null,
