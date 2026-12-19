@@ -69,15 +69,26 @@ func ShadowsocksPlugin(plugin string, options map[string]string) (model.Object, 
 		if mode != "websocket" {
 			return nil, "v2ray-plugin mode " + mode
 		}
-		_, tls := options["tls"]
-		mux, muxSet := options["mux"]
-		return model.New("plugin", "v2ray-plugin", "plugin-opts", model.New(
-			"mode", "websocket",
-			"tls", tls,
-			"host", options["host"],
-			"path", options["path"],
-			"mux", muxSet && mux != "0",
-		)), ""
+		opts := model.New("mode", "websocket")
+		for _, key := range []string{"tls", "host", "path", "mux", "skip-cert-verify"} {
+			value, set := options[key]
+			if !set {
+				continue
+			}
+			switch key {
+			case "host", "path":
+				opts.Set(key, value)
+			case "mux":
+				opts.Set(key, value != "0" && !strings.EqualFold(value, "false"))
+			default:
+				enabled, ok := model.Bool(value)
+				if !ok {
+					return nil, "v2ray-plugin " + key + " is not a flag"
+				}
+				opts.Set(key, enabled || value == "")
+			}
+		}
+		return model.New("plugin", "v2ray-plugin", "plugin-opts", opts), ""
 	default:
 		return nil, "plugin " + plugin
 	}

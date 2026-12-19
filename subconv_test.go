@@ -301,8 +301,12 @@ func TestPanelVectors(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(result.Warnings) > 0 {
-				t.Errorf("warnings: %v", result.Warnings)
+			var warnings []Warning
+			if format == "links" {
+				warnings = []Warning{{Code: WarnIgnoredOption, Detail: "Naive: tfo is managed by Cronet"}}
+			}
+			if !slices.Equal(result.Warnings, warnings) {
+				t.Errorf("warnings %v, want %v", result.Warnings, warnings)
 			}
 			got := map[string]map[string]any{}
 			for _, proxy := range result.Proxies {

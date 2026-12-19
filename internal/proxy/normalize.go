@@ -560,7 +560,6 @@ func (n *normalizer) typed(kind string) *Problem {
 		if b, _ := model.Bool(p.Value("skip-cert-verify")); b {
 			return &Problem{model.WarnUnsupportedOption, "Naive cannot skip certificate verification"}
 		}
-		p.Delete("skip-cert-verify")
 		for _, key := range []string{"client-fingerprint", "fingerprint", "alpn", "name-cert-verify"} {
 			n.remove(key, "is Cronet's own")
 		}

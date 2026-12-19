@@ -1,0 +1,1317 @@
+proxies:
+  - name: "yaml-ss"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    cipher: "aes-128-gcm"
+    udp: true
+    plugin: "v2ray-plugin"
+    plugin-opts:
+      mode: "websocket"
+      host: "localhost"
+      path: "/data"
+      tls: true
+      ech-opts:
+        enable: true
+        config: "AQID"
+        query-server-name: "fake-query-server-name"
+      fingerprint: "abababababababababababababababababababababababababababababababab"
+      certificate: "-----BEGIN CERTIFICATE-----fake"
+      private-key: "-----BEGIN PRIVATE KEY-----fake"
+      headers:
+        X-Fake: "sample"
+      skip-cert-verify: true
+      name-cert-verify: "localhost"
+      mux: true
+      v2ray-http-upgrade: true
+      v2ray-http-upgrade-fast-open: true
+    udp-over-tcp: true
+    udp-over-tcp-version: 2
+    client-fingerprint: "firefox"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+    smux:
+      enabled: true
+      protocol: "smux"
+      max-connections: 12
+      min-streams: 13
+      max-streams: 14
+      padding: true
+      statistic: true
+      only-tcp: true
+      brutal-opts:
+        enabled: true
+        up: "15 Mbps"
+        down: "55 Mbps"
+  - name: "yaml-ssr"
+    type: "ssr"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    cipher: "aes-128-cfb"
+    obfs: "http_simple"
+    obfs-param: "fake-obfs-param"
+    protocol: "auth_chain_a"
+    protocol-param: "fake-protocol-param"
+    udp: true
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-socks5"
+    type: "socks5"
+    server: "127.0.0.1"
+    port: 443
+    username: "fake-username"
+    password: "fake-password"
+    tls: true
+    udp: true
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-http"
+    type: "http"
+    server: "127.0.0.1"
+    port: 443
+    username: "fake-username"
+    password: "fake-password"
+    tls: true
+    sni: "localhost"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    headers:
+      X-Fake: "sample"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-naive"
+    type: "naive"
+    server: "127.0.0.1"
+    port: 443
+    username: "fake-username"
+    password: "fake-password"
+    sni: "localhost"
+    certificate: "fake.pem"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    headers:
+      X-Fake: "sample"
+    insecure-concurrency: 19
+    stream-receive-window: 20
+    quic: true
+    quic-congestion-control: "cubic"
+    quic-session-receive-window: 23
+    udp: true
+    udp-over-tcp: true
+    udp-over-tcp-version: 2
+    skip-cert-verify: false
+    client-fingerprint: "firefox"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    name-cert-verify: "localhost"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    alpn: ["h2", "http/1.1"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-nowhere"
+    type: "nowhere"
+    server: "127.0.0.1"
+    port: 443
+    password: "12121212121212121212121212121212"
+    network: "udp"
+    sni: "localhost"
+    pin: "abababababababababababababababababababababababababababababababab"
+    morph: false
+    tcp-prelude: "fake-tcp-prelude"
+    udp-prelude: "fake-udp-prelude"
+    udp: true
+    handshake-timeout: 21
+    setup-timeout: 22
+    skip-cert-verify: false
+    client-fingerprint: "firefox"
+    alpn: ["h2", "http/1.1"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-vmess-shadow-tls"
+    type: "vmess"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    tls: true
+    cipher: "aes-128-gcm"
+    alterId: 14
+    shadow-tls-opts:
+      password: "fake-password"
+      version: 3
+  - name: "yaml-vmess-restls"
+    type: "vmess"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    tls: true
+    cipher: "aes-128-gcm"
+    alterId: 14
+    restls-opts:
+      password: "fake-password"
+      version-hint: "fake-version-hint"
+      restls-script: "fake-restls-script"
+  - name: "yaml-vmess-jls"
+    type: "vmess"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    tls: true
+    cipher: "aes-128-gcm"
+    alterId: 14
+    jls-opts:
+      username: "fake-username"
+      password: "fake-password"
+  - name: "yaml-vmess"
+    type: "vmess"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    alterId: 14
+    cipher: "aes-128-gcm"
+    udp: true
+    network: "ws"
+    tls: true
+    alpn: ["h2", "http/1.1"]
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    servername: "localhost"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    reality-opts:
+      public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      short-id: "a1b2"
+      support-x25519mlkem768: true
+    tlsmirror-opts:
+      primary-key: "fake-primary-key"
+      explicit-nonce-ciphersuites: [49199]
+      defer-instance-derived-write-time:
+        base-nanoseconds: 10
+        uniform-random-multiplier-nanoseconds: 11
+      transport-layer-padding:
+        enabled: true
+      connection-enrolment:
+        primary-ingress-outbound: "fake-primary-ingress-outbound"
+        primary-egress-outbound: "fake-primary-egress-outbound"
+      embedded-traffic-generator:
+        steps:
+          - name: "fake-name"
+            host: "localhost"
+            path: "/data"
+            method: "POST"
+            headers:
+              - name: "fake-name"
+                value: "fake-value"
+                values: ["fake-values"]
+            next-step:
+              - weight: 10
+                goto-location: 11
+            connection-ready: true
+            connection-recall-exit: true
+            wait-time:
+              base-nanoseconds: 10
+              uniform-random-multiplier-nanoseconds: 11
+            h2-do-not-wait-for-download-finish: true
+      sequence-watermarking-enabled: true
+    mekya-opts:
+      url: "https://localhost/path"
+      h2-pool-size: 11
+      max-write-delay: 12
+      max-request-size: 13
+      polling-interval-initial: 14
+      max-write-size: 15
+      max-write-duration-ms: 16
+      max-simultaneous-write-connection: 17
+      packet-writing-buffer: 18
+      kcp:
+        mtu: 1400
+        tti: 11
+        uplink-capacity: 12
+        downlink-capacity: 13
+        congestion: true
+        write-buffer: 15
+        read-buffer: 16
+        seed: "1234567890"
+        header: "fake-header"
+    mkcp-opts:
+      mtu: 1400
+      tti: 11
+      uplink-capacity: 12
+      downlink-capacity: 13
+      congestion: true
+      write-buffer: 15
+      read-buffer: 16
+      seed: "1234567890"
+      header: "fake-header"
+    http-opts:
+      method: "POST"
+      path: ["/data"]
+      headers:
+        Host: ["localhost"]
+    h2-opts:
+      host: ["localhost"]
+      path: "/data"
+    grpc-opts:
+      grpc-service-name: "fake-grpc-service-name"
+      grpc-user-agent: "fake-grpc-user-agent"
+      ping-interval: 12
+      max-connections: 13
+      min-streams: 14
+      max-streams: 15
+    ws-opts:
+      path: "/data"
+      headers:
+        X-Fake: "sample"
+      max-early-data: 12
+      early-data-header-name: "fake-early-data-header-name"
+      v2ray-http-upgrade: true
+      v2ray-http-upgrade-fast-open: true
+    packet-addr: true
+    xudp: false
+    packet-encoding: "packet"
+    global-padding: true
+    authenticated-length: true
+    client-fingerprint: "firefox"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-legacy"
+    type: "vless"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    network: "ws"
+    ws-headers:
+      X-Fake: "sample"
+  - name: "yaml-vless-shadow-tls"
+    type: "vless"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    tls: true
+    shadow-tls-opts:
+      password: "fake-password"
+      version: 3
+  - name: "yaml-vless-restls"
+    type: "vless"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    tls: true
+    restls-opts:
+      password: "fake-password"
+      version-hint: "fake-version-hint"
+      restls-script: "fake-restls-script"
+  - name: "yaml-vless-jls"
+    type: "vless"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    tls: true
+    jls-opts:
+      username: "fake-username"
+      password: "fake-password"
+  - name: "yaml-vless"
+    type: "vless"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    flow: "xtls-rprx-vision"
+    tls: true
+    alpn: ["h2", "http/1.1"]
+    udp: true
+    packet-addr: true
+    xudp: false
+    packet-encoding: "packet"
+    encryption: "none"
+    network: "xhttp"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    reality-opts:
+      public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      short-id: "a1b2"
+      support-x25519mlkem768: true
+    http-opts:
+      method: "POST"
+      path: ["/data"]
+      headers:
+        Host: ["localhost"]
+    h2-opts:
+      host: ["localhost"]
+      path: "/data"
+    grpc-opts:
+      grpc-service-name: "fake-grpc-service-name"
+      grpc-user-agent: "fake-grpc-user-agent"
+      ping-interval: 12
+      max-connections: 13
+      min-streams: 14
+      max-streams: 15
+    ws-opts:
+      path: "/data"
+      headers:
+        X-Fake: "sample"
+      max-early-data: 12
+      early-data-header-name: "fake-early-data-header-name"
+      v2ray-http-upgrade: true
+      v2ray-http-upgrade-fast-open: true
+    xhttp-opts:
+      path: "/data"
+      host: "localhost"
+      mode: "auto"
+      headers:
+        X-Fake: "sample"
+      no-grpc-header: true
+      x-padding-bytes: "20-50"
+      x-padding-obfs-mode: true
+      x-padding-key: "fake-x-padding-key"
+      x-padding-header: "fake-x-padding-header"
+      x-padding-placement: "header"
+      x-padding-method: "repeat-x"
+      uplink-http-method: "PUT"
+      session-placement: "cookie"
+      session-key: "fake-session-key"
+      session-table: "abcdef0123456789"
+      session-length: "20-50"
+      seq-placement: "query"
+      seq-key: "fake-seq-key"
+      uplink-data-placement: "header"
+      uplink-data-key: "fake-uplink-data-key"
+      uplink-chunk-size: "20-50"
+      sc-max-each-post-bytes: "20-50"
+      sc-min-posts-interval-ms: "20-50"
+      max-receive-buffer-per-stream: 33
+      reuse-settings:
+        max-concurrency: "20"
+        max-connections: "21"
+        c-max-reuse-times: "22"
+        h-max-request-times: "23"
+        h-max-reusable-secs: "24"
+        h-keep-alive-period: 15
+      download-settings:
+        path: "/data"
+        host: "localhost"
+        headers:
+          X-Fake: "sample"
+        reuse-settings:
+          max-concurrency: "20"
+          max-connections: "21"
+          c-max-reuse-times: "22"
+          h-max-request-times: "23"
+          h-max-reusable-secs: "24"
+          h-keep-alive-period: 15
+        max-receive-buffer-per-stream: 14
+        server: "127.0.0.1"
+        port: 443
+        tls: true
+        alpn: ["h2", "http/1.1"]
+        ech-opts:
+          enable: true
+          config: "AQID"
+          query-server-name: "fake-query-server-name"
+        shadow-tls-opts:
+          password: "fake-password"
+          version: 3
+        restls-opts:
+          password: "fake-password"
+          version-hint: "fake-version-hint"
+          restls-script: "fake-restls-script"
+        jls-opts:
+          username: "fake-username"
+          password: "fake-password"
+        reality-opts:
+          public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+          short-id: "a1b2"
+          support-x25519mlkem768: true
+        skip-cert-verify: true
+        name-cert-verify: "localhost"
+        fingerprint: "abababababababababababababababababababababababababababababababab"
+        certificate: "-----BEGIN CERTIFICATE-----fake"
+        private-key: "-----BEGIN PRIVATE KEY-----fake"
+        servername: "localhost"
+        client-fingerprint: "firefox"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    servername: "localhost"
+    client-fingerprint: "firefox"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-vless-reverse"
+    type: "vless-reverse"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-snell5"
+    type: "snell"
+    server: "127.0.0.1"
+    port: 443
+    psk: "fake"
+    version: 5
+    obfs-opts:
+      mode: "http"
+      host: "localhost"
+  - name: "yaml-snell"
+    type: "snell"
+    server: "127.0.0.1"
+    port: 443
+    psk: "fake-long-secret"
+    userkey: "fake-userkey"
+    udp: true
+    version: 6
+    reuse: true
+    mode: "unshaped"
+    client-fingerprint: "firefox"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-trojan-shadow-tls"
+    type: "trojan"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    shadow-tls-opts:
+      password: "fake-password"
+      version: 3
+  - name: "yaml-trojan-restls"
+    type: "trojan"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    restls-opts:
+      password: "fake-password"
+      version-hint: "fake-version-hint"
+      restls-script: "fake-restls-script"
+  - name: "yaml-trojan-jls"
+    type: "trojan"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    jls-opts:
+      username: "fake-username"
+      password: "fake-password"
+  - name: "yaml-trojan"
+    type: "trojan"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    alpn: ["h2", "http/1.1"]
+    sni: "localhost"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    udp: true
+    network: "ws"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    reality-opts:
+      public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      short-id: "a1b2"
+      support-x25519mlkem768: true
+    grpc-opts:
+      grpc-service-name: "fake-grpc-service-name"
+      grpc-user-agent: "fake-grpc-user-agent"
+      ping-interval: 12
+      max-connections: 13
+      min-streams: 14
+      max-streams: 15
+    ws-opts:
+      path: "/data"
+      headers:
+        X-Fake: "sample"
+      max-early-data: 12
+      early-data-header-name: "fake-early-data-header-name"
+      v2ray-http-upgrade: true
+      v2ray-http-upgrade-fast-open: true
+    ss-opts:
+      enabled: true
+      method: "aes-128-gcm"
+      password: "fake-password"
+    client-fingerprint: "firefox"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-hysteria"
+    type: "hysteria"
+    server: "127.0.0.1"
+    port: 443
+    ports: "443,5000-6000"
+    protocol: "udp"
+    obfs-protocol: "udp"
+    up: "15 Mbps"
+    up-speed: 15
+    down: "55 Mbps"
+    down-speed: 55
+    auth: "ZmFrZQ=="
+    auth-str: "fake"
+    obfs: "fake-obfs"
+    sni: "localhost"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    alpn: ["h2", "http/1.1"]
+    recv-window-conn: 31
+    recv-window: 32
+    disable-mtu-discovery: true
+    fast-open: true
+    hop-interval: 35
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-hysteria2"
+    type: "hysteria2"
+    server: "127.0.0.1"
+    port: 443
+    ports: "443,5000-6000"
+    hop-interval: "10-30"
+    up: "15 Mbps"
+    down: "55 Mbps"
+    password: "fake-password"
+    obfs: "gecko"
+    obfs-password: "fake-obfs-password"
+    obfs-min-packet-size: 600
+    obfs-max-packet-size: 1300
+    sni: "localhost"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    alpn: ["h2", "http/1.1"]
+    cwnd: 30
+    bbr-profile: "standard"
+    udp-mtu: 32
+    handshake-timeout: 33
+    realm-opts:
+      enable: true
+      server-url: "https://localhost"
+      token: "fake-token"
+      realm-id: "fake-realm-id"
+      stun-servers: ["127.0.0.1:3478"]
+      sni: "localhost"
+      skip-cert-verify: true
+      name-cert-verify: "localhost"
+      fingerprint: "abababababababababababababababababababababababababababababababab"
+      certificate: "-----BEGIN CERTIFICATE-----fake"
+      private-key: "-----BEGIN PRIVATE KEY-----fake"
+      alpn: ["h2", "http/1.1"]
+    initial-stream-receive-window: 35
+    max-stream-receive-window: 36
+    initial-connection-receive-window: 37
+    max-connection-receive-window: 38
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-peer"
+    type: "wireguard"
+    ip: "127.0.0.2"
+    peers:
+      - server: "127.0.0.1"
+        port: 443
+        public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        pre-shared-key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
+        reserved: [2, 4, 6]
+        allowed-ips: ["127.0.0.0/8", "::1/128"]
+    private-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+  - name: "yaml-wireguard"
+    type: "wireguard"
+    ip: "127.0.0.2"
+    ipv6: "::1"
+    private-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    workers: 14
+    mtu: 1400
+    udp: true
+    persistent-keepalive: 17
+    ip-stack:
+      mode: "gvisor"
+      congestion-controller: "bbr"
+    amnezia-wg-option:
+      version: 3
+      jc: 11
+      jmin: 12
+      jmax: 13
+      s1: 14
+      s2: 15
+      s3: 16
+      s4: 17
+      h1: "fake-h1"
+      h2: "fake-h2"
+      h3: "fake-h3"
+      h4: "fake-h4"
+      i1: "fake-i1"
+      i2: "fake-i2"
+      i3: "fake-i3"
+      i4: "fake-i4"
+      i5: "fake-i5"
+      j1: "fake-j1"
+      j2: "fake-j2"
+      j3: "fake-j3"
+      itime: 30
+      header-protection-key: "fake-header-protection-key"
+      content-padding-addition: "fake-content-padding-addition"
+      rekey-after-time: "fake-rekey-after-time"
+      rekey-timeout: "fake-rekey-timeout"
+      reject-after-time: "fake-reject-after-time"
+      keepalive-timeout: "fake-keepalive-timeout"
+      max-handshake-attempts: "fake-max-handshake-attempts"
+      random-trailers: true
+      disable-cookies: true
+    remote-dns-resolve: true
+    dns: ["127.0.0.3"]
+    refresh-server-ip-interval: 23
+    server: "127.0.0.1"
+    port: 443
+    public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    pre-shared-key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
+    reserved: [2, 4, 6]
+    allowed-ips: ["127.0.0.0/8", "::1/128"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-token"
+    type: "tuic"
+    server: "127.0.0.1"
+    port: 443
+    token: "fake-token"
+  - name: "yaml-tuic"
+    type: "tuic"
+    server: "127.0.0.1"
+    port: 443
+    uuid: "10000000-0000-4000-8000-000000000001"
+    password: "fake-password"
+    ip: "127.0.0.2"
+    heartbeat-interval: 17
+    alpn: ["h2", "http/1.1"]
+    reduce-rtt: true
+    request-timeout: 20
+    udp-relay-mode: "quic"
+    congestion-controller: "bbr"
+    disable-sni: true
+    max-udp-relay-packet-size: 24
+    fast-open: true
+    max-open-streams: 26
+    cwnd: 27
+    bbr-profile: "standard"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    recv-window-conn: 34
+    recv-window: 35
+    disable-mtu-discovery: true
+    max-datagram-frame-size: 37
+    sni: "localhost"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    udp-over-stream: true
+    udp-over-stream-version: 2
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-shadowquic"
+    type: "shadowquic"
+    server: "127.0.0.1"
+    port: 443
+    username: "fake-username"
+    password: "fake-password"
+    sni: "localhost"
+    alpn: ["h2", "http/1.1"]
+    quic-versions: ["v1"]
+    udp-over-stream: true
+    zero-rtt: true
+    keep-alive-interval: 20
+    congestion-controller: "bbr"
+    up: "15 Mbps"
+    down: "55 Mbps"
+    cwnd: 24
+    bbr-profile: "standard"
+    recv-window-conn: 26
+    recv-window: 27
+    disable-mtu-discovery: true
+    max-datagram-frame-size: 29
+    max-open-streams: 30
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-gost-relay"
+    type: "gost-relay"
+    server: "127.0.0.1"
+    port: 443
+    forward: true
+    udp: true
+    ws: true
+    ws-opts:
+      path: "/data"
+      headers:
+        X-Fake: "sample"
+    tls: true
+    mux: true
+    sni: "localhost"
+    username: "fake-username"
+    password: "fake-password"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    client-fingerprint: "firefox"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-direct"
+    type: "direct"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-dns"
+    type: "dns"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-reject"
+    type: "reject"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-rematch"
+    type: "rematch"
+    target-rematch-name: "fake-target-rematch-name"
+    target-sub-rule: "fake-target-sub-rule"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-ssh"
+    type: "ssh"
+    server: "127.0.0.1"
+    port: 443
+    username: "fake-username"
+    password: "fake-password"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    private-key-passphrase: "fake-private-key-passphrase"
+    host-key: ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"]
+    host-key-algorithms: ["ssh-ed25519"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-mieru"
+    type: "mieru"
+    server: "127.0.0.1"
+    port: 443
+    port-range: "4000-4010"
+    transport: "UDP"
+    udp: true
+    username: "fake-username"
+    password: "fake-password"
+    multiplexing: "MULTIPLEXING_HIGH"
+    handshake-mode: "HANDSHAKE_NO_WAIT"
+    traffic-pattern: "CgA="
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-anytls-shadow-tls"
+    type: "anytls"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    shadow-tls-opts:
+      password: "fake-password"
+      version: 3
+  - name: "yaml-anytls-restls"
+    type: "anytls"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    restls-opts:
+      password: "fake-password"
+      version-hint: "fake-version-hint"
+      restls-script: "fake-restls-script"
+  - name: "yaml-anytls-jls"
+    type: "anytls"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    jls-opts:
+      username: "fake-username"
+      password: "fake-password"
+  - name: "yaml-reality"
+    type: "anytls"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake"
+    reality-opts:
+      public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      short-id: "a1b2"
+      support-x25519mlkem768: true
+    client-fingerprint: "chrome"
+  - name: "yaml-anytls"
+    type: "anytls"
+    server: "127.0.0.1"
+    port: 443
+    password: "fake-password"
+    alpn: ["h2", "http/1.1"]
+    sni: "localhost"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    client-fingerprint: "firefox"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    udp: true
+    client-metadata: "fake-client-metadata"
+    idle-session-check-interval: 29
+    idle-session-timeout: 30
+    min-idle-session: 31
+    disable-reuse: true
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-sudoku"
+    type: "sudoku"
+    server: "127.0.0.1"
+    port: 443
+    key: "fake-key"
+    aead-method: "aes-128-gcm"
+    padding-min: 15
+    padding-max: 16
+    table-type: "prefer_ascii"
+    enable-pure-downlink: true
+    http-mask: true
+    http-mask-mode: "stream"
+    http-mask-tls: true
+    http-mask-host: "localhost"
+    path-root: "fake-path-root"
+    multiplex: "auto"
+    http-mask-multiplex: "auto"
+    httpmask:
+      disable: false
+      mode: "auto"
+      tls: true
+      host: "localhost"
+      path-root: "fake-path-root"
+      multiplex: "auto"
+    custom-table: "xpxvvpvv"
+    custom-tables: ["xpxvvpvv"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-masque"
+    type: "masque"
+    server: "127.0.0.1"
+    port: 443
+    private-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    public-key: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    ip: "127.0.0.2"
+    ipv6: "::1"
+    uri: "https://localhost/tunnel"
+    sni: "localhost"
+    mtu: 1400
+    udp: true
+    handshake-timeout: 21
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    network: "h3"
+    congestion-controller: "bbr"
+    cwnd: 26
+    bbr-profile: "standard"
+    ip-stack:
+      mode: "gvisor"
+      congestion-controller: "bbr"
+    remote-dns-resolve: true
+    dns: ["127.0.0.3"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-trusttunnel"
+    type: "trusttunnel"
+    server: "127.0.0.1"
+    port: 443
+    username: "fake-username"
+    password: "fake-password"
+    alpn: ["h2", "http/1.1"]
+    sni: "localhost"
+    ech-opts:
+      enable: true
+      config: "AQID"
+      query-server-name: "fake-query-server-name"
+    client-fingerprint: "firefox"
+    skip-cert-verify: true
+    name-cert-verify: "localhost"
+    fingerprint: "abababababababababababababababababababababababababababababababab"
+    certificate: "-----BEGIN CERTIFICATE-----fake"
+    private-key: "-----BEGIN PRIVATE KEY-----fake"
+    udp: true
+    health-check: true
+    quic: true
+    congestion-controller: "bbr"
+    cwnd: 28
+    bbr-profile: "standard"
+    max-connections: 30
+    min-streams: 31
+    max-streams: 32
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-openvpn"
+    type: "openvpn"
+    server: "127.0.0.1"
+    port: 443
+    proto: "udp"
+    dev: "tun"
+    cipher: "aes-128-gcm"
+    data-ciphers: ["AES-128-GCM"]
+    data-ciphers-fallback: "AES-128-GCM"
+    auth: "SHA256"
+    comp-lzo: "no"
+    ca: "-----BEGIN CERTIFICATE-----fake"
+    cert: "fake-cert"
+    key: "fake-key"
+    tls-auth: "fake-tls-auth"
+    key-direction: "1"
+    tls-crypt: "fake-tls-crypt"
+    tls-crypt-v2: "fake-tls-crypt-v2"
+    username: "fake-username"
+    password: "fake-password"
+    peer-info:
+      X-Fake: "sample"
+    ping: 30
+    ping-restart: 31
+    tran-window: 32
+    handshake-timeout: 33
+    mtu: 1400
+    udp: true
+    ip-stack:
+      mode: "gvisor"
+      congestion-controller: "bbr"
+    remote-dns-resolve: true
+    dns: ["127.0.0.3"]
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-tailscale"
+    type: "tailscale"
+    hostname: "fake-hostname"
+    auth-key: "fake-auth-key"
+    control-url: "https://localhost"
+    state-dir: "fake-state-dir"
+    ephemeral: true
+    udp: true
+    accept-routes: true
+    exit-node: "127.0.0.2"
+    exit-node-allow-lan-access: true
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-zerotier"
+    type: "zerotier"
+    network: "1234567890abcdef"
+    state-dir: "fake-state-dir"
+    identity-secret: "fake-identity-secret"
+    planet: "fake-planet"
+    mtu: 1400
+    ip-stack:
+      mode: "gvisor"
+      congestion-controller: "bbr"
+    physical-mtu: 17
+    udp: true
+    remote-dns-resolve: true
+    dns: ["127.0.0.3"]
+    low-bandwidth: true
+    encrypted-hello: true
+    primary-port: 23
+    secondary-port: 24
+    tcp-fallback-mode: "auto"
+    tcp-fallback-relay: "127.0.0.1:4443"
+    orbit:
+      - world: "1234567890abcdef"
+        seed: "1234567890"
+    remote-trace-target: "1234567890"
+    remote-trace-level: 29
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-easytier"
+    type: "easytier"
+    network-name: "fake-network-name"
+    network-secret: "fake-network-secret"
+    hostname: "fake-hostname"
+    ipv4: "127.0.0.2"
+    dhcp: true
+    peers: ["tcp://127.0.0.1:3335"]
+    listeners: ["tcp://127.0.0.1:3333"]
+    no-listener: true
+    mapped-listeners: ["tcp://127.0.0.1:3334"]
+    exit-nodes: ["127.0.0.3"]
+    proxy-networks: ["127.0.0.0/8"]
+    instance-name: "fake-instance-name"
+    state-dir: "fake-state-dir"
+    udp: true
+    accept-dns: true
+    enable-exit-node: true
+    enable-encryption: true
+    encryption-algorithm: "aes-gcm"
+    private-mode: true
+    latency-first: true
+    disable-p2p: true
+    enable-kcp-proxy: true
+    disable-kcp-input: true
+    enable-quic-proxy: true
+    disable-quic-input: true
+    mtu: 1400
+    tld-dns-zone: "fake-tld-dns-zone"
+    secure-mode: true
+    local-private-key: "fake-local-private-key"
+    local-public-key: "fake-local-public-key"
+    tfo: true
+    mptcp: true
+    interface-name: "fake-interface-name"
+    routing-mark: 13
+    ip-version: "ipv4-prefer"
+    dialer-proxy: "DIRECT"
+  - name: "yaml-ss-obfs"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    cipher: "aes-128-gcm"
+    password: "fake"
+    plugin: "obfs"
+    plugin-opts:
+      mode: "http"
+      host: "localhost"
+  - name: "yaml-ss-gost-plugin"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    cipher: "aes-128-gcm"
+    password: "fake"
+    plugin: "gost-plugin"
+    plugin-opts:
+      mode: "websocket"
+      host: "localhost"
+      path: "/data"
+      tls: true
+      ech-opts:
+        enable: true
+        config: "AQID"
+        query-server-name: "fake-query-server-name"
+      fingerprint: "abababababababababababababababababababababababababababababababab"
+      certificate: "-----BEGIN CERTIFICATE-----fake"
+      private-key: "-----BEGIN PRIVATE KEY-----fake"
+      headers:
+        X-Fake: "sample"
+      skip-cert-verify: true
+      name-cert-verify: "localhost"
+      mux: true
+  - name: "yaml-ss-shadow-tls"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    cipher: "aes-128-gcm"
+    password: "fake"
+    plugin: "shadow-tls"
+    plugin-opts:
+      password: "fake-password"
+      host: "localhost"
+      fingerprint: "abababababababababababababababababababababababababababababababab"
+      certificate: "-----BEGIN CERTIFICATE-----fake"
+      private-key: "-----BEGIN PRIVATE KEY-----fake"
+      skip-cert-verify: true
+      name-cert-verify: "localhost"
+      version: 3
+      alpn: ["h2", "http/1.1"]
+  - name: "yaml-ss-restls"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    cipher: "aes-128-gcm"
+    password: "fake"
+    plugin: "restls"
+    plugin-opts:
+      password: "fake-password"
+      host: "localhost"
+      version-hint: "fake-version-hint"
+      restls-script: "fake-restls-script"
+      fingerprint: "abababababababababababababababababababababababababababababababab"
+      skip-cert-verify: true
+      name-cert-verify: "localhost"
+      force-tls12: true
+  - name: "yaml-ss-jls"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    cipher: "aes-128-gcm"
+    password: "fake"
+    plugin: "jls"
+    plugin-opts:
+      host: "localhost"
+      username: "fake-username"
+      password: "fake-password"
+      alpn: ["h2", "http/1.1"]
+  - name: "yaml-ss-kcptun"
+    type: "ss"
+    server: "127.0.0.1"
+    port: 443
+    cipher: "aes-128-gcm"
+    password: "fake"
+    plugin: "kcptun"
+    plugin-opts:
+      key: "fake-key"
+      crypt: "aes"
+      mode: "fast"
+      conn: 13
+      autoexpire: 14
+      scavengettl: 15
+      mtu: 1400
+      ratelimit: 17
+      sndwnd: 18
+      rcvwnd: 19
+      datashard: 20
+      parityshard: 21
+      dscp: 22
+      nocomp: true
+      acknodelay: true
+      nodelay: 25
+      interval: 26
+      resend: 27
+      nc: 28
+      sockbuf: 29
+      smuxver: 2
+      smuxbuf: 31
+      framesize: 32
+      streambuf: 33
+      keepalive: 34

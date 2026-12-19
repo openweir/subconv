@@ -229,6 +229,10 @@
   "rules": null,
   "warnings": [
     {
+      "code": "ignored_option",
+      "detail": "REALITY spx: spx has no mihomo REALITY option"
+    },
+    {
       "code": "unsupported_option",
       "detail": "XHTTP download: XHTTP extra setting downloadSettings"
     },

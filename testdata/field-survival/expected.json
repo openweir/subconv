@@ -1,0 +1,788 @@
+{
+  "proxies": [
+    {
+      "name": "proto",
+      "type": "mieru",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "udp": true,
+      "transport": "UDP",
+      "multiplexing": "MULTIPLEXING_HIGH",
+      "handshake-mode": "HANDSHAKE_NO_WAIT",
+      "traffic-pattern": "CAU="
+    },
+    {
+      "name": "json",
+      "type": "vmess",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "alterId": 3,
+      "cipher": "aes-128-gcm",
+      "tls": true,
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "servername": "localhost",
+      "network": "ws",
+      "fingerprint": "abababababababababababababababababababababababababababababababab",
+      "packet-encoding": "packet",
+      "ws-opts": {
+        "path": "/ray",
+        "headers": {
+          "Host": "localhost"
+        },
+        "max-early-data": 2048,
+        "early-data-header-name": "X-Early"
+      }
+    },
+    {
+      "name": "rocket",
+      "type": "vmess",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "alterId": 3,
+      "cipher": "aes-128-gcm",
+      "tls": true,
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "servername": "localhost",
+      "network": "ws",
+      "ws-opts": {
+        "path": "/ray",
+        "headers": {
+          "Host": "localhost"
+        }
+      },
+      "tfo": true
+    },
+    {
+      "name": "vision",
+      "type": "vless",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "tls": true,
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "servername": "localhost",
+      "reality-opts": {
+        "public-key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "short-id": "a1b2",
+        "support-x25519mlkem768": true
+      },
+      "flow": "xtls-rprx-vision",
+      "encryption": "mlkem768x25519plus.native.1rtt.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "packet-encoding": "packet"
+    },
+    {
+      "name": "http-header",
+      "type": "vless",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "network": "http",
+      "http-opts": {
+        "method": "POST",
+        "headers": {
+          "Host": [
+            "localhost"
+          ]
+        },
+        "path": [
+          "/raw"
+        ]
+      }
+    },
+    {
+      "name": "upgrade",
+      "type": "vless",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "tls": true,
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "servername": "localhost",
+      "fingerprint": "abababababababababababababababababababababababababababababababab",
+      "network": "ws",
+      "ws-opts": {
+        "path": "/ray",
+        "headers": {
+          "Host": "localhost"
+        },
+        "v2ray-http-upgrade": true,
+        "v2ray-http-upgrade-fast-open": true,
+        "early-data-header-name": "X-First"
+      }
+    },
+    {
+      "name": "h2",
+      "type": "vless",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "network": "h2",
+      "h2-opts": {
+        "host": [
+          "localhost"
+        ],
+        "path": "/h"
+      }
+    },
+    {
+      "name": "split",
+      "type": "vless",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "tls": true,
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "servername": "localhost",
+      "network": "xhttp",
+      "xhttp-opts": {
+        "path": "/x",
+        "host": "localhost",
+        "mode": "packet-up",
+        "headers": {
+          "X-Fake": "value"
+        },
+        "x-padding-bytes": "10-40",
+        "no-grpc-header": true,
+        "sc-max-each-post-bytes": "1000",
+        "sc-min-posts-interval-ms": "40",
+        "reuse-settings": {
+          "max-concurrency": "4-8",
+          "max-connections": "2",
+          "c-max-reuse-times": "3",
+          "h-max-request-times": "4",
+          "h-max-reusable-secs": "5",
+          "h-keep-alive-period": 6
+        },
+        "x-padding-obfs-mode": true,
+        "x-padding-key": "pad",
+        "x-padding-header": "X-Pad",
+        "x-padding-placement": "header",
+        "x-padding-method": "repeat-x",
+        "uplink-http-method": "PUT",
+        "session-placement": "cookie",
+        "session-key": "session",
+        "session-table": "abcdef0123456789",
+        "session-length": "12",
+        "seq-placement": "query",
+        "seq-key": "seq",
+        "uplink-data-placement": "header",
+        "uplink-data-key": "payload",
+        "uplink-chunk-size": "512",
+        "max-receive-buffer-per-stream": 2048
+      },
+      "ech-opts": {
+        "enable": true,
+        "config": "AQID"
+      }
+    },
+    {
+      "name": "grpc",
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "sni": "localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "udp": true,
+      "tfo": true,
+      "network": "grpc",
+      "fingerprint": "abababababababababababababababababababababababababababababababab",
+      "grpc-opts": {
+        "grpc-service-name": "fake"
+      }
+    },
+    {
+      "name": "early",
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "sni": "localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "udp": true,
+      "network": "ws",
+      "ws-opts": {
+        "path": "/ray",
+        "headers": {
+          "Host": "localhost"
+        },
+        "max-early-data": 1024,
+        "early-data-header-name": "Sec-WebSocket-Protocol"
+      }
+    },
+    {
+      "name": "layer",
+      "type": "trojan",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "sni": "localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "network": "ws",
+      "ws-opts": {
+        "path": "/ray",
+        "headers": {
+          "Host": "localhost"
+        }
+      },
+      "udp": true,
+      "ss-opts": {
+        "enabled": true,
+        "method": "aes-128-gcm",
+        "password": "fake"
+      }
+    },
+    {
+      "name": "sip002",
+      "type": "ss",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "cipher": "aes-128-gcm",
+      "udp": true,
+      "plugin": "v2ray-plugin",
+      "plugin-opts": {
+        "mode": "websocket",
+        "host": "localhost",
+        "path": "/ray",
+        "tls": true,
+        "mux": false,
+        "skip-cert-verify": true
+      },
+      "udp-over-tcp": true
+    },
+    {
+      "name": "plain",
+      "type": "ss",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "cipher": "aes-128-gcm",
+      "udp": true,
+      "plugin": "obfs",
+      "plugin-opts": {
+        "mode": "http",
+        "host": "localhost"
+      },
+      "udp-over-tcp": true
+    },
+    {
+      "name": "legacy",
+      "type": "ss",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "cipher": "aes-128-gcm",
+      "udp": true,
+      "tfo": true
+    },
+    {
+      "name": "ssr",
+      "type": "ssr",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "udp": true,
+      "cipher": "aes-128-cfb",
+      "protocol": "auth_chain_a",
+      "obfs": "http_simple",
+      "protocol-param": "7:pw",
+      "obfs-param": "localhost"
+    },
+    {
+      "name": "snell5",
+      "type": "snell",
+      "server": "127.0.0.1",
+      "port": 443,
+      "psk": "pw",
+      "version": 5,
+      "udp": true,
+      "obfs-opts": {
+        "mode": "tls",
+        "host": "localhost"
+      }
+    },
+    {
+      "name": "snell6",
+      "type": "snell",
+      "server": "127.0.0.1",
+      "port": 443,
+      "psk": "fake-long-secret",
+      "version": 6,
+      "mode": "unshaped",
+      "userkey": "fake",
+      "udp": false
+    },
+    {
+      "name": "hy1",
+      "type": "hysteria",
+      "server": "127.0.0.1",
+      "port": 443,
+      "sni": "localhost",
+      "skip-cert-verify": true,
+      "alpn": [
+        "h3"
+      ],
+      "protocol": "udp",
+      "obfs": "mask",
+      "ports": "443,5000-6000",
+      "up": "15 Mbps",
+      "down": "55 Mbps",
+      "auth-str": "pw"
+    },
+    {
+      "name": "hy-alt",
+      "type": "hysteria",
+      "server": "127.0.0.1",
+      "port": 443,
+      "obfs": "mask",
+      "up": "20",
+      "down": "40",
+      "auth-str": "pw"
+    },
+    {
+      "name": "hy2",
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "port": 443,
+      "sni": "localhost",
+      "skip-cert-verify": true,
+      "alpn": [
+        "h3"
+      ],
+      "password": "user:pw",
+      "obfs": "gecko",
+      "ports": "443,5000-6000",
+      "fingerprint": "abababababababababababababababababababababababababababababababab",
+      "up": "15",
+      "down": "55",
+      "obfs-password": "mask",
+      "obfs-min-packet-size": 600,
+      "obfs-max-packet-size": 1250,
+      "hop-interval": "10-30"
+    },
+    {
+      "name": "hy-short",
+      "type": "hysteria2",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "ports": "443,4000-5000",
+      "obfs": "salamander",
+      "obfs-password": "fake"
+    },
+    {
+      "name": "v4",
+      "type": "tuic",
+      "server": "127.0.0.1",
+      "port": 443,
+      "sni": "localhost",
+      "skip-cert-verify": true,
+      "alpn": [
+        "h3"
+      ],
+      "token": "token",
+      "congestion-controller": "bbr",
+      "udp-relay-mode": "quic",
+      "disable-sni": true,
+      "reduce-rtt": true
+    },
+    {
+      "name": "v5",
+      "type": "tuic",
+      "server": "127.0.0.1",
+      "port": 443,
+      "sni": "localhost",
+      "skip-cert-verify": true,
+      "alpn": [
+        "h3"
+      ],
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "password": "pw",
+      "congestion-controller": "bbr",
+      "udp-relay-mode": "quic",
+      "disable-sni": true,
+      "reduce-rtt": true
+    },
+    {
+      "name": "any",
+      "type": "anytls",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "sni": "localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "udp": true,
+      "fingerprint": "abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "name": "any-real",
+      "type": "anytls",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "pw",
+      "sni": "localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ],
+      "skip-cert-verify": true,
+      "client-fingerprint": "firefox",
+      "udp": true,
+      "reality-opts": {
+        "public-key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "short-id": "a1b2",
+        "support-x25519mlkem768": true
+      }
+    },
+    {
+      "name": "naive",
+      "type": "naive",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "sni": "localhost"
+    },
+    {
+      "name": "naive+https",
+      "type": "naive",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "sni": "localhost"
+    },
+    {
+      "name": "naive+quic",
+      "type": "naive",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "sni": "localhost",
+      "quic": true
+    },
+    {
+      "name": "socks",
+      "type": "socks5",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "udp": true,
+      "tfo": true
+    },
+    {
+      "name": "socks5",
+      "type": "socks5",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "udp": true,
+      "tfo": true
+    },
+    {
+      "name": "socks5h",
+      "type": "socks5",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "udp": true,
+      "tfo": true
+    },
+    {
+      "name": "http",
+      "type": "http",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "sni": "localhost",
+      "tfo": true
+    },
+    {
+      "name": "https",
+      "type": "http",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "sni": "localhost",
+      "tfo": true,
+      "tls": true
+    },
+    {
+      "name": "ssh",
+      "type": "ssh",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "host-key": [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"
+      ],
+      "host-key-algorithms": [
+        "ssh-ed25519",
+        "rsa-sha2-256"
+      ]
+    },
+    {
+      "name": "nw",
+      "type": "nowhere",
+      "server": "127.0.0.1",
+      "port": 443,
+      "password": "12121212121212121212121212121212",
+      "network": "udp",
+      "sni": "localhost",
+      "udp": true,
+      "morph": false,
+      "pin": "abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "name": "wg",
+      "type": "wireguard",
+      "server": "127.0.0.1",
+      "port": 443,
+      "private-key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "public-key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "pre-shared-key": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "ip": "127.0.0.2/8",
+      "ipv6": "::1/64",
+      "allowed-ips": [
+        "127.0.0.0/8",
+        "::1/128"
+      ],
+      "reserved": [
+        1,
+        2,
+        3
+      ],
+      "persistent-keepalive": 25,
+      "mtu": 1400,
+      "udp": true,
+      "dns": [
+        "127.0.0.3",
+        "::1"
+      ]
+    },
+    {
+      "name": "wireguard",
+      "type": "wireguard",
+      "server": "127.0.0.1",
+      "port": 443,
+      "private-key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "public-key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "pre-shared-key": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "ip": "127.0.0.2/8",
+      "ipv6": "::1/64",
+      "allowed-ips": [
+        "127.0.0.0/8",
+        "::1/128"
+      ],
+      "reserved": [
+        1,
+        2,
+        3
+      ],
+      "persistent-keepalive": 25,
+      "mtu": 1400,
+      "udp": true,
+      "dns": [
+        "127.0.0.3",
+        "::1"
+      ]
+    },
+    {
+      "name": "mierus",
+      "type": "mieru",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "udp": true,
+      "transport": "UDP",
+      "multiplexing": "MULTIPLEXING_HIGH",
+      "handshake-mode": "HANDSHAKE_NO_WAIT",
+      "traffic-pattern": "CAU="
+    },
+    {
+      "name": "mieru",
+      "type": "mieru",
+      "server": "127.0.0.1",
+      "port": 443,
+      "username": "user",
+      "password": "pw",
+      "udp": true,
+      "transport": "UDP",
+      "multiplexing": "MULTIPLEXING_HIGH",
+      "handshake-mode": "HANDSHAKE_NO_WAIT",
+      "traffic-pattern": "CAU="
+    },
+    {
+      "name": "multi:443/TCP",
+      "type": "mieru",
+      "server": "127.0.0.1",
+      "transport": "TCP",
+      "udp": true,
+      "multiplexing": "MULTIPLEXING_LOW",
+      "username": "user",
+      "password": "pw",
+      "port": 443
+    },
+    {
+      "name": "multi:5000-5010/UDP",
+      "type": "mieru",
+      "server": "127.0.0.1",
+      "transport": "UDP",
+      "udp": true,
+      "multiplexing": "MULTIPLEXING_LOW",
+      "username": "user",
+      "password": "pw",
+      "port-range": "5000-5010"
+    },
+    {
+      "name": "resolver",
+      "type": "vless",
+      "server": "127.0.0.1",
+      "port": 443,
+      "uuid": "10000000-0000-4000-8000-000000000001",
+      "udp": true,
+      "tls": true,
+      "servername": "localhost",
+      "ech-opts": {
+        "enable": true
+      }
+    },
+    {
+      "name": "nw-default",
+      "type": "nowhere",
+      "server": "127.0.0.1",
+      "port": 443,
+      "network": "tcp",
+      "password": "12121212121212121212121212121212",
+      "morph": true,
+      "udp": true
+    }
+  ],
+  "warnings": [
+    {
+      "code": "unsupported_option",
+      "detail": "mieru: dialer has no mihomo Mieru option"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "mieru: activeProfile, rpcPort, socks5Port, advancedSettings, loggingLevel, socks5ListenLAN, httpProxyPort, httpProxyListenLAN, socks5Authentication apply only to the Mieru client"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "proto: mtu has no mihomo Mieru option"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "vision: spx has no mihomo REALITY option; pqv has no mihomo REALITY option"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "h2: packetEncoding none cannot disable mihomo VLESS XUDP"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "grpc: authority has no mihomo gRPC option; mode has no mihomo gRPC option"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "ssr: group is SSR subscription metadata"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "naive: tfo is managed by Cronet"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "naive+https: tfo is managed by Cronet"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "naive+quic: tfo is managed by Cronet"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "mierus: mtu has no mihomo Mieru option"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "mieru: mtu has no mihomo Mieru option"
+    },
+    {
+      "code": "ignored_option",
+      "detail": "resolver: ech resolver cannot be selected per proxy"
+    },
+    {
+      "code": "unsupported_option",
+      "detail": "layer-plugin: trojan-go plugin obfs-local"
+    },
+    {
+      "code": "unsupported_option",
+      "detail": "download: XHTTP extra setting downloadSettings"
+    }
+  ]
+}

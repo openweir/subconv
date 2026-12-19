@@ -68,6 +68,17 @@ func Convert(data []byte) (*model.Result, error) {
 				found = true
 				// The payload holds the credentials; name the scheme only.
 				result.Warn(model.WarnUnsupportedOption, "mieru: %s", reason)
+			} else if reason != "" {
+				result.Warn(model.WarnIgnoredOption, "mieru: %s", reason)
+			}
+			lines = append(lines, expanded...)
+			continue
+		}
+		if kind := scheme(line); kind == "mierus" || kind == "mieru" {
+			expanded, reason := mieruBindings(line)
+			if reason != "" {
+				found = true
+				result.Warn(model.WarnUnsupportedOption, "%s: %s", label(line), reason)
 			}
 			lines = append(lines, expanded...)
 			continue
@@ -92,6 +103,9 @@ func Convert(data []byte) (*model.Result, error) {
 			result.Warn(code, "%s: %s", label(line), reason)
 			continue
 		}
+		if reason != "" {
+			result.Warn(model.WarnIgnoredOption, "%s: %s", p.String("name"), reason)
+		}
 		result.Proxies = append(result.Proxies, p)
 	}
 	if !found {
@@ -100,8 +114,8 @@ func Convert(data []byte) (*model.Result, error) {
 	return result, nil
 }
 
-// parse converts one link; nil and "" mean an unknown scheme, nil and a reason an option that
-// cannot be represented.
+// parse returns a proxy and any ignored options, or nil and the reason for rejection.
+// A nil proxy with no reason means an unknown scheme.
 func parse(scheme, line string) (model.Object, string) {
 	switch scheme {
 	case "vmess":
@@ -141,8 +155,14 @@ func parse(scheme, line string) (model.Object, string) {
 		out = proxy.Merge(base, model.New("type", "trojan", "password", u.User.Username(), "udp", true))
 		out, reason = stream(out, q, "sni", "tls")
 	case "hysteria2", "hy2":
+		if u.Port() == "" {
+			base.Set("port", 443)
+		}
 		out = proxy.Merge(base, model.New(
 			"type", "hysteria2",
+			"hop-interval", q.Get("hop-interval"),
+			"obfs-min-packet-size", atoi(q.Get("obfs-min-packet-size")),
+			"obfs-max-packet-size", atoi(q.Get("obfs-max-packet-size")),
 			"password", userinfo(u),
 			"up", or(q.Get("up"), mbps(q.Get("upmbps"))),
 			"down", or(q.Get("down"), mbps(q.Get("downmbps"))),
@@ -159,16 +179,16 @@ func parse(scheme, line string) (model.Object, string) {
 			"type", "hysteria",
 			"auth-str", or(q.Get("auth"), q.Get("auth_str")),
 			"protocol", q.Get("protocol"),
-			"up", mbps(q.Get("upmbps")),
-			"down", mbps(q.Get("downmbps")),
-			"obfs", q.Get("obfsParam"),
+			"up", or(q.Get("up"), mbps(q.Get("upmbps"))),
+			"down", or(q.Get("down"), mbps(q.Get("downmbps"))),
+			"obfs", or(q.Get("obfsParam"), q.Get("obfs")),
 			"sni", q.Get("peer"),
 			"skip-cert-verify", flag(q, "insecure"),
 			"alpn", list(q.Get("alpn")),
 			"ports", proxy.PortRanges(strings.Split(q.Get("mport"), ",")),
 		))
 	case "tuic":
-		password, _ := u.User.Password()
+		password, v5 := u.User.Password()
 		out = proxy.Merge(base, model.New(
 			"type", "tuic",
 			"uuid", u.User.Username(),
@@ -181,17 +201,12 @@ func parse(scheme, line string) (model.Object, string) {
 			"disable-sni", flag(q, "disable_sni"),
 			"reduce-rtt", flag(q, "reduce_rtt", "zero_rtt_handshake"),
 		))
-	case "anytls":
-		out = proxy.Merge(base, model.New("type", "anytls", "password", userinfo(u), "udp", true))
-		if q.Get("security") == "reality" {
-			out, reason = stream(out, q, "sni", "")
-		} else {
-			out = proxy.Merge(out, model.New(
-				"sni", q.Get("sni"),
-				"skip-cert-verify", flag(q, "insecure", "allowInsecure"),
-				"client-fingerprint", q.Get("fp"),
-			))
+		if !v5 {
+			out.Rename("uuid", "token")
 		}
+	case "anytls":
+		out = proxy.Merge(base, model.New("type", "anytls", "password", userinfo(u), "udp", true, "fingerprint", q.Get("hpkp")))
+		out, reason = stream(out, q, "sni", "tls")
 	case "naive+https", "naive+quic", "naive":
 		// OpenWeir mihomo's native Naive; Cronet verifies the server itself.
 		password, _ := u.User.Password()
@@ -234,6 +249,11 @@ func parse(scheme, line string) (model.Object, string) {
 			out.Set("port", number)
 		}
 	case "nowhere":
+		for _, key := range []string{"sni", "pin"} {
+			if q.Get(key) == "none" {
+				q.Del(key)
+			}
+		}
 		out = proxy.Merge(base, model.New(
 			"type", "nowhere",
 			"password", u.User.Username(),
@@ -250,17 +270,17 @@ func parse(scheme, line string) (model.Object, string) {
 			"private-key", userinfo(u),
 			"public-key", or(q.Get("publickey"), q.Get("publicKey")),
 			"pre-shared-key", or(q.Get("presharedkey"), q.Get("preSharedKey")),
+			"dns", list(q.Get("dns")),
 			"allowed-ips", list(or(q.Get("allowedips"), q.Get("allowedIPs"))),
 			"persistent-keepalive", atoi(q.Get("keepalive")),
 			"mtu", atoi(q.Get("mtu")),
 			"udp", true,
 		))
 		for _, address := range list(q.Get("address")) {
-			ip, _, _ := strings.Cut(address, "/")
-			if strings.Contains(ip, ":") {
-				out.Set("ipv6", ip)
+			if strings.Contains(address, ":") {
+				out.Set("ipv6", strings.TrimSuffix(address, "/128"))
 			} else {
-				out.Set("ip", ip)
+				out.Set("ip", strings.TrimSuffix(address, "/32"))
 			}
 		}
 		if reserved := list(q.Get("reserved")); len(reserved) > 0 {
@@ -277,6 +297,7 @@ func parse(scheme, line string) (model.Object, string) {
 			"username", or(user, "root"),
 			"password", password,
 			"host-key", list(q.Get("host-key")),
+			"host-key-algorithms", list(q.Get("host-key-algorithms")),
 		))
 	case "trojan-go":
 		out = proxy.Merge(base, model.New("type", "trojan", "password", u.User.Username(), "udp", true))
@@ -304,9 +325,11 @@ func parse(scheme, line string) (model.Object, string) {
 	return finish(out, q)
 }
 
-// stream adds the Xray share-link transport and security parameters of VLESS and Trojan (and
-// AnyTLS with REALITY). security defaults to fallback when absent.
+// stream adds Xray security and transport options. AnyTLS takes just the security options.
 func stream(out model.Object, q url.Values, nameKey, fallback string) (model.Object, string) {
+	if encoding := q.Get("packetEncoding"); encoding != "" && (out.String("type") == "vless" || out.String("type") == "vmess") {
+		out.Set("packet-encoding", encoding)
+	}
 	security := or(q.Get("security"), fallback)
 	switch security {
 	case "none", "":
@@ -316,6 +339,7 @@ func stream(out model.Object, q url.Values, nameKey, fallback string) (model.Obj
 		}
 		out = proxy.Merge(out, model.New(
 			nameKey, or(q.Get("sni"), q.Get("peer")),
+			"fingerprint", q.Get("pcs"),
 			"alpn", list(q.Get("alpn")),
 			"skip-cert-verify", flag(q, "allowInsecure", "insecure"),
 			"client-fingerprint", q.Get("fp"),
@@ -332,31 +356,49 @@ func stream(out model.Object, q url.Values, nameKey, fallback string) (model.Obj
 			if _, set := out.Get("client-fingerprint"); !set {
 				out.Set("client-fingerprint", "chrome")
 			}
-			out.Set("reality-opts", model.New("public-key", q.Get("pbk"), "short-id", q.Get("sid")))
+			opts := model.New("public-key", q.Get("pbk"), "short-id", q.Get("sid"))
+			if q.Has("support-x25519mlkem768") {
+				opts.Set("support-x25519mlkem768", flag(q, "support-x25519mlkem768"))
+			}
+			out.Set("reality-opts", opts)
 		}
 	default:
 		return nil, "security " + security
+	}
+	if out.String("type") == "anytls" {
+		return out, ""
 	}
 	host, path := q.Get("host"), q.Get("path")
 	switch kind := or(q.Get("type"), "tcp"); kind {
 	case "tcp", "raw":
 		if q.Get("headerType") == "http" {
 			out = proxy.Merge(out, model.New("network", "http", "http-opts", model.New(
+				"method", q.Get("method"),
 				"path", []string{or(path, "/")},
 				"headers", model.New("Host", list(host)),
 			)))
 		}
-	case "ws":
-		out = proxy.Merge(out, model.New("network", "ws", "ws-opts", model.New(
-			"path", path,
-			"headers", model.New("Host", host),
-		)))
-	case "httpupgrade":
-		out = proxy.Merge(out, model.New("network", "ws", "ws-opts", model.New(
-			"path", path,
-			"headers", model.New("Host", host),
-			"v2ray-http-upgrade", true,
-		)))
+	case "ws", "httpupgrade":
+		opts := model.New("path", path, "headers", model.New("Host", host))
+		if kind == "httpupgrade" {
+			opts.Set("v2ray-http-upgrade", true)
+		}
+		if ed := q.Get("ed"); ed != "" {
+			size, err := strconv.Atoi(ed)
+			if err != nil || size < 0 {
+				return nil, "ed is not a valid early data size"
+			}
+			if kind == "httpupgrade" {
+				opts.Set("v2ray-http-upgrade-fast-open", size > 0)
+			} else {
+				opts.Set("max-early-data", size)
+				opts.Set("early-data-header-name", "Sec-WebSocket-Protocol")
+			}
+		}
+		if header := q.Get("eh"); header != "" {
+			opts.Set("early-data-header-name", header)
+		}
+		out = proxy.Merge(out, model.New("network", "ws", "ws-opts", opts))
 	case "grpc":
 		out = proxy.Merge(out, model.New("network", "grpc", "grpc-opts", model.New(
 			"grpc-service-name", q.Get("serviceName"),
@@ -387,14 +429,48 @@ func stream(out model.Object, q url.Values, nameKey, fallback string) (model.Obj
 
 // finish adds the options any link may carry.
 func finish(out model.Object, q url.Values) (model.Object, string) {
-	if q.Get("udp") == "1" {
-		out.Set("udp", true)
+	if udp, ok := model.Bool(q.Get("udp")); ok && q.Has("udp") {
+		out.Set("udp", udp)
 	}
 	// Naive's Cronet opens its own connections; fast open is not its option.
-	if (q.Get("tfo") == "1" || q.Get("fastopen") == "1") && out.String("type") != "naive" {
-		out.Set("tfo", true)
+	var ignored []string
+	for _, key := range []string{"tfo", "fastopen"} {
+		if flag(q, key) {
+			if out.String("type") == "naive" {
+				ignored = append(ignored, key+" is managed by Cronet")
+			} else {
+				out.Set("tfo", true)
+			}
+		}
 	}
-	return out, ""
+	if ech := model.AsObject(out.Value("ech-opts")); ech != nil && ech.String("config") == "" {
+		ignored = append(ignored, "ech resolver cannot be selected per proxy")
+	}
+	if q.Get("security") == "reality" {
+		for _, key := range []string{"spx", "pqv"} {
+			if q.Get(key) != "" {
+				ignored = append(ignored, key+" has no mihomo REALITY option")
+			}
+		}
+	}
+	if out.String("type") == "vless" && q.Get("packetEncoding") == "none" {
+		out.Delete("packet-encoding")
+		ignored = append(ignored, "packetEncoding none cannot disable mihomo VLESS XUDP")
+	}
+	if q.Get("type") == "grpc" {
+		for _, key := range []string{"authority", "mode"} {
+			if q.Get(key) != "" {
+				ignored = append(ignored, key+" has no mihomo gRPC option")
+			}
+		}
+	}
+	if out.String("type") == "mieru" && q.Has("mtu") {
+		ignored = append(ignored, "mtu has no mihomo Mieru option")
+	}
+	if out.String("type") == "ssr" && q.Get("group") != "" {
+		ignored = append(ignored, "group is SSR subscription metadata")
+	}
+	return out, strings.Join(ignored, "; ")
 }
 
 // vmess reads v2rayN's Base64 JSON, and Shadowrocket's form.
@@ -417,6 +493,8 @@ func vmess(line string) (model.Object, string) {
 			return value
 		case float64:
 			return strconv.Itoa(int(value))
+		case bool:
+			return strconv.FormatBool(value)
 		}
 		return ""
 	}
@@ -432,7 +510,25 @@ func vmess(line string) (model.Object, string) {
 	q.Set("headerType", text("type"))
 	q.Set("host", text("host"))
 	q.Set("path", text("path"))
+	if text("net") == "ws" || text("net") == "httpupgrade" {
+		if path, err := url.Parse(text("path")); err == nil {
+			params := path.Query()
+			if params.Has("ed") || params.Has("eh") {
+				for _, key := range []string{"ed", "eh"} {
+					q.Set(key, params.Get(key))
+					params.Del(key)
+				}
+				path.RawQuery = params.Encode()
+				q.Set("path", path.String())
+			}
+		}
+	}
 	q.Set("serviceName", text("path"))
+	for _, key := range []string{"packetEncoding", "pcs", "method", "ech", "pbk", "sid", "support-x25519mlkem768"} {
+		if text(key) != "" {
+			q.Set(key, text(key))
+		}
+	}
 	q.Set("security", text("tls"))
 	q.Set("sni", text("sni"))
 	q.Set("alpn", text("alpn"))
@@ -445,7 +541,7 @@ func vmess(line string) (model.Object, string) {
 	if out == nil {
 		return nil, reason
 	}
-	return finish(out, url.Values{})
+	return finish(out, q)
 }
 
 // shadowrocketVMess reads Shadowrocket's vmess://base64(cipher:uuid@host:port)?remarks=…&obfs=…
@@ -485,12 +581,15 @@ func shadowrocketVMess(line, decoded string) (model.Object, string) {
 		stream.Set("security", "tls")
 	}
 	stream.Set("sni", q.Get("peer"))
+	for _, key := range []string{"alpn", "fp", "ed", "eh", "pcs"} {
+		stream.Set(key, q.Get(key))
+	}
 	stream.Set("allowInsecure", q.Get("allowInsecure"))
 	out, reason := withStream(out, stream)
 	if out == nil {
 		return nil, reason
 	}
-	return finish(out, url.Values{})
+	return finish(out, q)
 }
 
 func withStream(out model.Object, q url.Values) (model.Object, string) {
@@ -510,6 +609,12 @@ func xhttpExtra(text string) (model.Object, string) {
 	}
 	keys := map[string]string{
 		"headers": "headers", "xPaddingBytes": "x-padding-bytes", "noGRPCHeader": "no-grpc-header",
+		"xPaddingObfsMode": "x-padding-obfs-mode", "xPaddingKey": "x-padding-key", "xPaddingHeader": "x-padding-header",
+		"xPaddingPlacement": "x-padding-placement", "xPaddingMethod": "x-padding-method", "uplinkHTTPMethod": "uplink-http-method",
+		"sessionIDPlacement": "session-placement", "sessionIDKey": "session-key", "sessionIDTable": "session-table",
+		"sessionPlacement": "session-placement", "sessionKey": "session-key", "sessionIDLength": "session-length",
+		"seqPlacement": "seq-placement", "seqKey": "seq-key", "uplinkDataPlacement": "uplink-data-placement",
+		"uplinkDataKey": "uplink-data-key", "uplinkChunkSize": "uplink-chunk-size", "maxReceiveBufferPerStream": "max-receive-buffer-per-stream",
 		"scMaxEachPostBytes": "sc-max-each-post-bytes", "scMinPostsIntervalMs": "sc-min-posts-interval-ms",
 		"xmux": "reuse-settings", "mode": "mode", "host": "host", "path": "path",
 	}
@@ -539,10 +644,10 @@ func xhttpExtra(text string) (model.Object, string) {
 				}
 			}
 			value = reuse
-		} else if text, ok := value.(int); ok && key != "no-grpc-header" {
+		} else if text, ok := value.(int); ok && key != "no-grpc-header" && key != "max-receive-buffer-per-stream" {
 			value = strconv.Itoa(text)
 		}
-		out = append(out, model.Field{Key: key, Value: value})
+		out.Set(key, value)
 	}
 	return out, ""
 }
@@ -587,7 +692,11 @@ func shadowsocks(line string) (model.Object, string) {
 		if err != nil {
 			return nil, "not a SIP002 link"
 		}
+		_, params, found := strings.Cut(rest, "?")
 		rest = string(decoded)
+		if found {
+			rest += "?" + params
+		}
 	}
 	u, err := url.Parse("ss://" + rest)
 	if err != nil || u.Hostname() == "" {
@@ -607,6 +716,9 @@ func shadowsocks(line string) (model.Object, string) {
 		"udp", true,
 	))
 	q := query(u)
+	if flag(q, "udp-over-tcp", "uot") {
+		out.Set("udp-over-tcp", true)
+	}
 	if plugin := q.Get("plugin"); plugin != "" {
 		kind, options, _ := strings.Cut(plugin, ";")
 		fields, reason := proxy.ShadowsocksPlugin(kind, proxy.PluginOptions(options))
@@ -648,7 +760,7 @@ func shadowsocksR(line string) (model.Object, string) {
 		"obfs-param", text("obfsparam"),
 		"udp", true,
 	))
-	return finish(out, url.Values{})
+	return finish(out, q)
 }
 
 // snell reads the form Shadowrocket imports, which the OpenWeir panel writes:
@@ -678,16 +790,18 @@ func snell(line string) (model.Object, string) {
 	if mode := q.Get("mode"); version == 6 && mode != "" && mode != "default" {
 		out.Set("mode", mode)
 	}
-	obfs := q.Get("obfs")
+	obfs, host := q.Get("obfs"), q.Get("obfs-host")
 	if plugin := q.Get("plugin"); plugin != "" {
 		_, options, _ := strings.Cut(plugin, ";")
-		obfs = or(proxy.PluginOptions(options)["obfs"], obfs)
+		opts := proxy.PluginOptions(options)
+		obfs = or(opts["obfs"], obfs)
+		host = or(opts["obfs-host"], host)
 	}
 	if obfs != "" {
 		if version >= 6 {
 			return nil, "Snell v6 has no obfs"
 		}
-		out = proxy.Merge(out, model.New("obfs-opts", model.New("mode", obfs, "host", q.Get("obfs-host"))))
+		out = proxy.Merge(out, model.New("obfs-opts", model.New("mode", obfs, "host", host)))
 	}
 	return finish(out, q)
 }

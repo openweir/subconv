@@ -11,6 +11,32 @@ import (
 	"github.com/openweir/subconv/internal/body"
 )
 
+// Mieru pairs repeated port and protocol parameters by position.
+func mieruBindings(line string) ([]string, string) {
+	u, err := url.Parse(line)
+	if err != nil {
+		return []string{line}, ""
+	}
+	q := query(u)
+	ports, protocols := q["port"], q["protocol"]
+	if len(ports) <= 1 && len(protocols) <= 1 {
+		return []string{line}, ""
+	}
+	if len(ports) != len(protocols) {
+		return nil, "port and protocol counts differ"
+	}
+	name := or(q.Get("profile"), or(fragment(u), u.Hostname()))
+	var lines []string
+	for i, port := range ports {
+		q.Set("port", port)
+		q.Set("protocol", protocols[i])
+		q.Set("profile", name+":"+port+"/"+protocols[i])
+		u.RawQuery = q.Encode()
+		lines = append(lines, u.String())
+	}
+	return lines, ""
+}
+
 // mieruProfiles expands Mieru's standard link, mieru://base64(ClientConfig protobuf), into one
 // mierus link per profile. A dialer, several servers or an unknown field refuses the whole
 // link rather than dropping part of a profile.
@@ -26,9 +52,12 @@ func mieruProfiles(line string) ([]string, string) {
 	}
 	var links []string
 	for _, item := range config[1] {
-		profile, ok := wire(item.bytes, 7)
+		profile, ok := wire(item.bytes, 8)
 		if !ok || !item.text {
 			return nil, "malformed Mieru profile"
+		}
+		if len(profile[8]) != 0 {
+			return nil, "dialer has no mihomo Mieru option"
 		}
 		name, ok1 := profile.text(1)
 		user, ok2 := profile.message(2, 2)
@@ -59,6 +88,9 @@ func mieruProfiles(line string) ([]string, string) {
 			ports = strconv.FormatUint(port, 10)
 		}
 		q := url.Values{"profile": {name}, "port": {ports}, "protocol": {[]string{"", "UDP", "TCP"}[protocol]}}
+		if mtu, present := profile.number(4); present {
+			q.Set("mtu", strconv.FormatUint(mtu, 10))
+		}
 		if _, present := profile[5]; present {
 			m, ok := profile.message(5, 1)
 			v, ok2 := m.number(1)
@@ -84,6 +116,18 @@ func mieruProfiles(line string) ([]string, string) {
 		}
 		u := url.URL{Scheme: "mierus", User: url.UserPassword(username, password), Host: hostPort(host), RawQuery: q.Encode()}
 		links = append(links, u.String())
+	}
+	var local []string
+	for i, name := range []string{
+		"activeProfile", "rpcPort", "socks5Port", "advancedSettings", "loggingLevel",
+		"socks5ListenLAN", "httpProxyPort", "httpProxyListenLAN", "socks5Authentication",
+	} {
+		if len(config[i+2]) > 0 {
+			local = append(local, name)
+		}
+	}
+	if len(local) > 0 {
+		return links, strings.Join(local, ", ") + " apply only to the Mieru client"
 	}
 	return links, ""
 }

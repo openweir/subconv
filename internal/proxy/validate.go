@@ -329,7 +329,6 @@ func (n *normalizer) nowhere() *Problem {
 	if skip, _ := model.Bool(p.Value("skip-cert-verify")); skip {
 		return &Problem{model.WarnUnsupportedOption, "Nowhere cannot skip certificate verification"}
 	}
-	p.Delete("skip-cert-verify")
 	for _, key := range []string{"client-fingerprint", "alpn"} {
 		n.remove(key, "is not Nowhere's")
 	}
