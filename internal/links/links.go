@@ -209,6 +209,9 @@ func parse(scheme, line string) (model.Object, string) {
 		out, reason = stream(out, q, "sni", "tls")
 	case "naive+https", "naive+quic", "naive":
 		// OpenWeir mihomo's native Naive; Cronet verifies the server itself.
+		if u.Port() == "" {
+			base.Set("port", 443)
+		}
 		password, _ := u.User.Password()
 		out = proxy.Merge(base, model.New(
 			"type", "naive",
@@ -283,10 +286,10 @@ func parse(scheme, line string) (model.Object, string) {
 				out.Set("ip", strings.TrimSuffix(address, "/32"))
 			}
 		}
-		if reserved := list(q.Get("reserved")); len(reserved) > 0 {
-			values := make([]any, 0, len(reserved))
-			for _, value := range reserved {
-				values = append(values, atoi(value))
+		if q.Has("reserved") {
+			values := wireGuardReserved(q.Get("reserved"))
+			if values == nil || len(q["reserved"]) != 1 {
+				return nil, "not a valid WireGuard reserved value (want 3 bytes)"
 			}
 			out.Set("reserved", values)
 		}
@@ -323,6 +326,70 @@ func parse(scheme, line string) (model.Object, string) {
 		return nil, reason
 	}
 	return finish(out, q)
+}
+
+func wireGuardReserved(text string) []any {
+	if strings.Contains(text, ",") {
+		parts := strings.SplitN(text, ",", 4)
+		if len(parts) != 3 {
+			return nil
+		}
+		values := make([]any, 3)
+		for i, part := range parts {
+			n, err := strconv.ParseUint(strings.TrimSpace(part), 10, 8)
+			if err != nil {
+				return nil
+			}
+			values[i] = int(n)
+		}
+		return values
+	}
+	encoded := strings.TrimRight(text, "=")
+	if len(encoded) != 4 || len(text)-len(encoded) > 2 {
+		return nil
+	}
+	for _, encoding := range []*base64.Encoding{base64.RawStdEncoding, base64.RawURLEncoding} {
+		if data, err := encoding.DecodeString(encoded); err == nil && len(data) == 3 {
+			return []any{int(data[0]), int(data[1]), int(data[2])}
+		}
+	}
+	return nil
+}
+
+func naiveOptions(out *model.Object, q url.Values) []string {
+	var ignored []string
+	if q.Has("insecure-concurrency") {
+		if n, err := strconv.Atoi(q.Get("insecure-concurrency")); err == nil {
+			out.Set("insecure-concurrency", n)
+		} else {
+			ignored = append(ignored, "insecure-concurrency is not an integer")
+		}
+	}
+	if q.Has("padding") {
+		ignored = append(ignored, "padding is managed by the transport")
+	}
+	var headers model.Object
+	malformed := false
+	for _, block := range q["extra-headers"] {
+		for line := range strings.SplitSeq(block, "\r\n") {
+			if line == "" {
+				continue
+			}
+			name, value, ok := strings.Cut(line, ":")
+			if !ok {
+				malformed = true
+				continue
+			}
+			headers = append(headers, model.Field{Key: name, Value: strings.Trim(value, " \t")})
+		}
+	}
+	if malformed {
+		ignored = append(ignored, "extra-headers contains a line without a colon")
+	}
+	if len(headers) > 0 {
+		out.Set("headers", headers)
+	}
+	return ignored
 }
 
 // stream adds Xray security and transport options. AnyTLS takes just the security options.
@@ -432,8 +499,11 @@ func finish(out model.Object, q url.Values) (model.Object, string) {
 	if udp, ok := model.Bool(q.Get("udp")); ok && q.Has("udp") {
 		out.Set("udp", udp)
 	}
-	// Naive's Cronet opens its own connections; fast open is not its option.
 	var ignored []string
+	if out.String("type") == "naive" {
+		ignored = naiveOptions(&out, q)
+	}
+	// Naive's Cronet opens its own connections; fast open is not its option.
 	for _, key := range []string{"tfo", "fastopen"} {
 		if flag(q, key) {
 			if out.String("type") == "naive" {
@@ -816,6 +886,14 @@ func query(u *url.URL) url.Values {
 		}
 		key, value, _ := strings.Cut(pair, "=")
 		key, errKey := url.QueryUnescape(key)
+		if key == "reserved" && (u.Scheme == "wg" || u.Scheme == "wireguard") {
+			// A literal '+' is Base64 data, but a space in a comma-separated list.
+			decoded, err := url.PathUnescape(value)
+			if err != nil || !strings.Contains(decoded, ",") {
+				values.Add(key, decoded)
+				continue
+			}
+		}
 		value, errValue := url.QueryUnescape(value)
 		if errKey == nil && errValue == nil {
 			values.Add(key, value)

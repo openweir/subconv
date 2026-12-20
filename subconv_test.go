@@ -248,6 +248,126 @@ func TestConvertProxies(t *testing.T) {
 	}
 }
 
+func TestNaiveLinks(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		link        string
+		concurrency any
+		headers     Object
+		warnings    []string
+	}{
+		{
+			name:        "HTTPS",
+			link:        "naive+https://u:p@n.example.com?insecure-concurrency=4&extra-headers=X-Auth%3A%20a%3Ab%0D%0AX-Tag%3Ac%2Bd",
+			concurrency: 4,
+			headers:     model.New("X-Auth", "a:b", "X-Tag", "c+d"),
+		},
+		{
+			name:        "QUIC",
+			link:        "naive+quic://u:p@n.example.com:443?padding=false&insecure-concurrency=2&tfo=1",
+			concurrency: 2,
+			warnings:    []string{"padding is managed by the transport; tfo is managed by Cronet"},
+		},
+		{
+			name:        "explicit zero",
+			link:        "naive://u:p@n.example.com:443?insecure-concurrency=0",
+			concurrency: 0,
+		},
+		{
+			name:     "negative",
+			link:     "naive://u:p@n.example.com:443?insecure-concurrency=-1",
+			warnings: []string{"insecure-concurrency is negative"},
+		},
+		{
+			name:     "malformed",
+			link:     "naive+https://u:p@n.example.com:443?insecure-concurrency=two",
+			warnings: []string{"insecure-concurrency is not an integer"},
+		},
+		{
+			name:    "header validation",
+			link:    "naive://u:p@n.example.com:443?extra-headers=X-Tag:first%0D%0Abroken%0D%0AHost:other&extra-headers=X-Tag:second",
+			headers: model.New("X-Tag", "first"),
+			warnings: []string{
+				"extra-headers contains a line without a colon",
+				"headers Host is written by the transport",
+				"headers X-Tag repeats a header",
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result, err := Convert([]byte(tc.link + "#N"))
+			if err != nil || len(result.Proxies) != 1 {
+				t.Fatalf("Convert = %v, %v", result, err)
+			}
+			p := result.Proxies[0]
+			quic := strings.HasPrefix(tc.link, "naive+quic:")
+			if p.String("type") != "naive" || p.Value("port") != 443 || model.AsBool(p.Value("quic")) != quic {
+				t.Errorf("unexpected Naive transport: %v", p)
+			}
+			if got := p.Value("insecure-concurrency"); got != tc.concurrency {
+				t.Errorf("insecure-concurrency = %#v, want %#v", got, tc.concurrency)
+			}
+			if got := model.AsObject(p.Value("headers")); !reflect.DeepEqual(got, tc.headers) {
+				t.Errorf("headers = %v, want %v", got, tc.headers)
+			}
+			for _, key := range []string{"padding", "extra-headers"} {
+				if _, set := p.Get(key); set {
+					t.Errorf("unexpected %s in proxy", key)
+				}
+			}
+			var want []Warning
+			for _, detail := range tc.warnings {
+				want = append(want, Warning{Code: WarnIgnoredOption, Detail: "N: " + detail})
+			}
+			if !slices.Equal(result.Warnings, want) {
+				t.Errorf("warnings = %v, want %v", result.Warnings, want)
+			}
+		})
+	}
+}
+
+func TestWireGuardLinkReserved(t *testing.T) {
+	const endpoint = "://CgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCk=@w.example.com:51820?" +
+		"publickey=MjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFE=&address=10.0.0.2/32"
+	for _, tc := range []struct {
+		scheme string
+		query  string
+		want   []any
+	}{
+		{"wg", "", nil},
+		{"wg", "&reserved=0,1,255", []any{0, 1, 255}},
+		{"wireguard", "&reserved=1%2C%202%2C+3", []any{1, 2, 3}},
+		{"wg", "&reserved=AbCd", []any{1, 176, 157}},
+		{"wireguard", "&reserved=+/8A", []any{251, 255, 0}},
+		{"wg", "&reserved=%2B%2F8A%3D%3D", []any{251, 255, 0}},
+		{"wg", "&reserved=-_8A", []any{251, 255, 0}},
+		{"wireguard", "&reserved=-_8A=", []any{251, 255, 0}},
+		{"wireguard", "&reserved=AAAA", []any{0, 0, 0}},
+	} {
+		t.Run(tc.scheme+tc.query, func(t *testing.T) {
+			result, err := Convert([]byte(tc.scheme + endpoint + tc.query + "#WG"))
+			if err != nil || len(result.Proxies) != 1 || len(result.Warnings) != 0 {
+				t.Fatalf("Convert = %v, %v", result, err)
+			}
+			if got := model.AsList(result.Proxies[0].Value("reserved")); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("reserved = %v, want %v", got, tc.want)
+			}
+		})
+	}
+	for _, value := range []string{
+		"", "1,2", "1,2,3,4", "1,,2,3", "1,x,3", "1,-1,3", "1,256,3",
+		"AQ==", "AQI=", "AQIDBA==", "A!CD", "A%ZZ", "AbCd===", "AbCd&reserved=1,2,3",
+	} {
+		t.Run("invalid "+value, func(t *testing.T) {
+			result, err := Convert([]byte("wg" + endpoint + "&reserved=" + value + "#WG"))
+			if err != nil || len(result.Proxies) != 0 || len(result.Warnings) != 1 ||
+				result.Warnings[0].Code != WarnInvalidProxy || !strings.Contains(result.Warnings[0].Detail, "reserved") {
+				t.Fatalf("Convert = %v, %v, want only an invalid proxy warning for reserved", result, err)
+			}
+		})
+	}
+}
+
 // The panel's own client formats (testdata/panel, from scripts/panel-vectors.ts): converting
 // its sing-box outbounds and its share links must give the proxies it writes for OpenWeir
 // clients, except where a format cannot carry a setting. Each exception is listed, by format,
